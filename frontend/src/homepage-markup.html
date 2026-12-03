@@ -1,0 +1,404 @@
+  <!-- MAIN APPLICATION HEADER (Adaptive for Guest / Auth / Logged-In) -->
+
+  <header id="main-header" class="sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b border-warmborder/80 transition-all">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+
+      <!-- Upgraded Brand Logo: Overlapping Geometric Card / Monogram 'E' + Connection Spark -->
+      <button onclick="navigateTo('home')" class="flex items-center gap-2.5 group focus:outline-none">
+        <svg class="w-9 h-9 shrink-0 transition-transform duration-200 group-hover:scale-105" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- Back tilted navy card -->
+          <rect x="6" y="4" width="26" height="26" rx="7" transform="rotate(-7 6 4)" fill="#132635"/>
+          <!-- Front overlapping coral card -->
+          <rect x="10" y="9" width="26" height="26" rx="7" fill="#E26D52"/>
+          <!-- Geometric 'E' Monogram inside coral card -->
+          <path d="M17.5 17H28.5M17.5 22H25.5M17.5 27H28.5M17.5 17V27" stroke="#FAF6F1" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Subtle Connection Spark / Dot -->
+          <circle cx="31.5" cy="9.5" r="3.5" fill="#FAF6F1" stroke="#132635" stroke-width="1.8"/>
+        </svg>
+        <span class="text-xl font-extrabold tracking-tight text-navy">ECard</span>
+      </button>
+
+      <!-- Center Navigation Links (Hidden when on Auth Screen) -->
+      <nav id="header-center-nav" class="hidden md:flex items-center gap-8 text-sm font-medium text-muted">
+        <button onclick="scrollToHomeSection('features-section')" class="hover:text-navy transition-colors">Features</button>
+        <button onclick="scrollToHomeSection('directory-section')" class="hover:text-navy transition-colors">Directory</button>
+        <button onclick="scrollToHomeSection('how-it-works-section')" class="hover:text-navy transition-colors">How it works</button>
+      </nav>
+
+      <!-- Right Actions Area -->
+      <div class="flex items-center gap-3">
+        <!-- AUTH SCREEN ONLY: Subtle Back to Home link -->
+        <div id="header-auth-back" class="hidden">
+          <button onclick="navigateTo('home')" class="inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-navy px-3 py-1.5 rounded-xl hover:bg-sand/70 transition-colors">
+            <span>← Back to home</span>
+          </button>
+        </div>
+
+        <!-- GUEST STATE: Single clean deep navy 'Log in' pill button -->
+        <div id="header-guest-actions" class="flex items-center">
+          <button onclick="openAuthScreen('login')"
+            class="inline-flex items-center justify-center bg-navy hover:bg-navydeep text-white text-sm font-semibold px-5 py-2 rounded-full shadow-soft transition-all active:scale-[0.98]">
+            Log in
+          </button>
+        </div>
+
+        <!-- LOGGED-IN STATE: My Profile Pill + Dropdown -->
+        <div id="header-user-actions" class="hidden relative">
+          <div class="flex items-center gap-2.5">
+            <button onclick="navigateTo('templates')" class="hidden sm:inline-flex items-center gap-1.5 bg-coral hover:bg-coralhover text-white text-xs font-semibold px-3.5 py-2 rounded-full shadow-soft transition-all">
+              <span>+ Create Card</span>
+            </button>
+            <button onclick="toggleProfileDropdown()" id="profile-dropdown-btn"
+              class="flex items-center gap-2 bg-white hover:bg-sand/60 border border-warmborder pl-1.5 pr-3.5 py-1.5 rounded-full shadow-sm transition-all">
+              <div id="header-user-avatar" class="w-7 h-7 rounded-full bg-navy text-white text-xs font-bold flex items-center justify-center">
+                AM
+              </div>
+              <span class="text-sm font-semibold text-navy hidden sm:inline">My Profile</span>
+              <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Profile Dropdown Menu -->
+          <div id="profile-dropdown-menu" class="hidden absolute right-0 mt-2 w-64 bg-white rounded-2xl border border-warmborder shadow-float py-2 z-50">
+            <div class="px-4 py-2.5 border-b border-warmborder/70">
+              <p id="dropdown-user-name" class="text-sm font-bold text-navy">Alex Morgan</p>
+              <p id="dropdown-user-email" class="text-xs text-muted truncate">alex.morgan@studio.co</p>
+            </div>
+            <div class="py-1.5">
+              <button onclick="openProfileTab('cards')" class="w-full text-left px-4 py-2 text-sm text-navy hover:bg-cream flex items-center justify-between transition-colors">
+                <span class="flex items-center gap-2.5 font-medium">
+                  <svg class="w-4 h-4 text-coral" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15h4M7 11h10"/></svg>
+                  My Cards
+                </span>
+                <span id="dropdown-card-count" class="text-[11px] font-bold bg-coralsoft text-coral px-2 py-0.5 rounded-full">2</span>
+              </button>
+              <button onclick="openProfileTab('edit')" class="w-full text-left px-4 py-2 text-sm text-navy hover:bg-cream flex items-center gap-2.5 font-medium transition-colors">
+                <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8l2 2-4 4-2-2 4-4z"/></svg>
+                Edit Profile
+              </button>
+              <button onclick="openProfileTab('connections')" class="w-full text-left px-4 py-2 text-sm text-navy hover:bg-cream flex items-center justify-between transition-colors">
+                <span class="flex items-center gap-2.5 font-medium">
+                  <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  Saved Connections
+                </span>
+                <span id="dropdown-conn-count" class="text-[11px] font-bold bg-sage text-sagetext px-2 py-0.5 rounded-full">2</span>
+              </button>
+              <button onclick="openProfileTab('settings')" class="w-full text-left px-4 py-2 text-sm text-navy hover:bg-cream flex items-center gap-2.5 font-medium transition-colors">
+                <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                Settings
+              </button>
+            </div>
+            <div class="pt-1.5 border-t border-warmborder/70">
+              <button onclick="logoutUser()" class="w-full text-left px-4 py-2 text-sm text-coral hover:bg-coralsoft/60 flex items-center gap-2.5 font-semibold transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                Log Out
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- SCREEN 1: HOMEPAGE (Side-by-Side Hero + Updated Contact Footer)       -->
+
+  <main id="screen-home" class="screen-section screen-fade">
+
+    <!-- HERO SECTION (Strict 2-column horizontal layout on tablet & desktop) -->
+    <section class="bg-cream pt-12 pb-20 lg:pt-16 lg:pb-24 overflow-hidden">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="hero-grid">
+          <!-- LEFT COLUMN: Copy & CTAs -->
+          <div class="space-y-6">
+            <div class="inline-flex items-center gap-2.5 text-xs font-bold tracking-[0.16em] uppercase text-coral">
+              <span class="w-5 h-[2px] bg-coral/60 rounded-full"></span>
+              YOUR NETWORK, REIMAGINED
+            </div>
+            <h1 class="text-4xl sm:text-5xl lg:text-[56px] font-extrabold text-navy leading-[1.08] tracking-tight">
+              Make every <span class="text-coral">connection</span> count.
+            </h1>
+            <p class="text-base sm:text-lg text-muted leading-relaxed max-w-lg font-body">
+              One beautiful place for your digital business card, professional story, and the people worth knowing. Share who you are, wherever you go.
+            </p>
+
+            <!-- Hero CTAs side-by-side -->
+            <div class="flex flex-wrap items-center gap-3.5 pt-1">
+              <button onclick="handleCreateCardAction()"
+                class="inline-flex items-center gap-2 bg-coral hover:bg-coralhover text-white font-semibold text-sm sm:text-base px-6 py-3.5 rounded-xl shadow-soft transition-all active:scale-[0.98]">
+                <span>Create your card</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/>
+                </svg>
+              </button>
+              <button onclick="scrollToHomeSection('directory-section')"
+                class="inline-flex items-center gap-2 bg-white hover:bg-sand/60 text-navy font-semibold text-sm sm:text-base px-6 py-3.5 rounded-xl border border-warmborder shadow-sm transition-all">
+                <span>Explore directory</span>
+                <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35" stroke-linecap="round"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2 text-xs font-medium text-muted pt-1">
+              <span class="w-4 h-4 rounded-full bg-sage text-sagetext flex items-center justify-center">
+                <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              </span>
+              Create a card preview in minutes
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN (Same Horizontal Row!): Floating Maya Bennett Card Mockup -->
+          <div class="relative flex justify-center md:justify-end">
+            <div class="relative w-full max-w-[410px] py-6 px-3 sm:px-5">
+              <!-- Soft Organic Cream / Sage Backdrop Shape -->
+              <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <div class="w-72 h-72 sm:w-80 sm:h-80 rounded-full bg-gradient-to-br from-[#E2EDE6] via-[#EFE5DA] to-[#F4E7DF] opacity-90 translate-x-3 translate-y-1"></div>
+              </div>
+              <div class="absolute bottom-5 right-1 w-16 h-16 rounded-full border border-warmborder/90 pointer-events-none"></div>
+
+              <!-- Elevated Card -->
+              <div class="relative bg-white rounded-[22px] border border-warmborder shadow-float overflow-hidden transform md:-rotate-1 hover:rotate-0 transition-transform duration-500">
+                <!-- Soft Sage Header -->
+                <div class="h-24 bg-gradient-to-br from-[#DDECE4] via-[#E8F1EC] to-[#F4EFE9]"></div>
+                <div class="px-6 pb-6 -mt-10 relative">
+                  <!-- Circular Avatar -->
+                  <div class="w-16 h-16 rounded-full border-4 border-white bg-navy text-white flex items-center justify-center font-bold text-lg shadow-md overflow-hidden">
+                    <svg viewBox="0 0 64 64" class="w-full h-full">
+                      <rect width="64" height="64" fill="#2A3B4C"/>
+                      <circle cx="32" cy="24" r="11" fill="#F2D2BD"/>
+                      <path d="M14 60c2-13 10-19 18-19s16 6 18 19" fill="#132635"/>
+                      <path d="M21 22c0-8 5-13 11-13s11 5 11 13c-3-4-7-5-11-5s-8 1-11 5z" fill="#1B1918"/>
+                    </svg>
+                  </div>
+                  <div class="mt-3">
+                    <h3 class="text-xl font-extrabold text-navy">Maya Bennett</h3>
+                    <p class="text-xs font-medium text-muted">Brand Designer · Studio North</p>
+                  </div>
+                  <!-- Contact & Link Rows -->
+                  <div class="mt-5 space-y-2.5 text-xs text-muted border-t border-warmborder/70 pt-4">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-5 h-5 rounded-md bg-coralsoft text-coral flex items-center justify-center shrink-0">✦</span>
+                      <span>Creating thoughtful identities</span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-5 h-5 rounded-md bg-sage text-sagetext flex items-center justify-center shrink-0">↗</span>
+                      <span>Portfolio &amp; projects</span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-5 h-5 rounded-md bg-slatebadge text-slatetext flex items-center justify-center shrink-0">✉</span>
+                      <span>hello@studionorth.example</span>
+                    </div>
+                  </div>
+                  <!-- Deep Navy CTA -->
+                  <button onclick="connectDirectoryPerson('maya')" class="mt-5 w-full bg-navy hover:bg-navydeep text-white text-xs font-semibold py-3 rounded-xl transition-colors flex items-center justify-center gap-1.5">
+                    <span>Connect with Maya</span>
+                    <span>↗</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Floating Pill Badge: Top Right -->
+              <div class="hidden sm:flex items-center gap-2 bg-white border border-warmborder shadow-card px-3.5 py-2 rounded-full text-[11px] font-semibold text-navy absolute top-5 right-0">
+                <span class="text-coral">✦</span> Your story, beautifully told
+              </div>
+              <!-- Floating Pill Badge: Bottom Left -->
+              <div class="hidden sm:flex items-center gap-2 bg-white border border-warmborder shadow-card px-3.5 py-2 rounded-full text-[11px] font-semibold text-navy absolute bottom-7 -left-2">
+                <span class="text-coral">🔗</span> All your links in one place
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES SECTION -->
+    <section id="features-section" class="bg-white py-20 lg:py-24 border-y border-warmborder/60">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto space-y-3">
+          <div class="inline-flex items-center gap-2 text-xs font-bold tracking-[0.16em] uppercase text-coral">
+            <span class="w-4 h-[1.5px] bg-coral/60"></span>
+            MORE THAN A BUSINESS CARD
+          </div>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-navy tracking-tight">
+            Everything you need to be remembered.
+          </h2>
+          <p class="text-sm sm:text-base text-muted font-body">
+            Introduce yourself with more than a name and number. Bring your work, links, and network together in one simple experience.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-14">
+          <div class="bg-white rounded-[18px] border border-warmborder p-7 hover:shadow-card transition-shadow">
+            <div class="w-11 h-11 rounded-xl bg-coralsoft text-coral flex items-center justify-center mb-5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M14 10h4M14 14h3"/></svg>
+            </div>
+            <h3 class="text-lg font-bold text-navy mb-2">Digital business cards</h3>
+            <p class="text-sm text-muted leading-relaxed font-body">
+              Create a polished introduction with your contact details and share it whenever a new opportunity comes along.
+            </p>
+          </div>
+
+          <div class="bg-white rounded-[18px] border border-warmborder p-7 hover:shadow-card transition-shadow">
+            <div class="w-11 h-11 rounded-xl bg-sage text-sagetext flex items-center justify-center mb-5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" stroke-linecap="round"/></svg>
+            </div>
+            <h3 class="text-lg font-bold text-navy mb-2">Your professional profile</h3>
+            <p class="text-sm text-muted leading-relaxed font-body">
+              Put your role, work, website, and important links together so people get the full picture of what you do.
+            </p>
+          </div>
+
+          <div class="bg-white rounded-[18px] border border-warmborder p-7 hover:shadow-card transition-shadow">
+            <div class="w-11 h-11 rounded-xl bg-slatebadge text-slatetext flex items-center justify-center mb-5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <h3 class="text-lg font-bold text-navy mb-2">Discover your people</h3>
+            <p class="text-sm text-muted leading-relaxed font-body">
+              Explore a searchable directory of professionals and businesses, and find your next great connection.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DIRECTORY SECTION -->
+    <section id="directory-section" class="bg-sand py-20 lg:py-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="space-y-2.5">
+          <div class="inline-flex items-center gap-2 text-xs font-bold tracking-[0.16em] uppercase text-coral">
+            <span class="w-4 h-[1.5px] bg-coral/60"></span>
+            THE ECARD DIRECTORY
+          </div>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-navy tracking-tight">
+            Meet people doing great things.
+          </h2>
+          <p class="text-sm sm:text-base text-muted font-body">
+            Browse a sample of creative minds and growing businesses.
+          </p>
+        </div>
+
+        <!-- Search & Category Filter Row -->
+        <div class="mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="relative w-full sm:max-w-md">
+            <svg class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35" stroke-linecap="round"/>
+            </svg>
+            <input id="directory-search" type="text" oninput="renderDirectory()" placeholder="Search names, roles, businesses..."
+              class="w-full bg-white border border-warmborder rounded-xl pl-10 pr-4 py-2.5 text-sm text-navy placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-coral/30 focus:border-coral" />
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2" id="directory-filters">
+            <button onclick="setDirectoryFilter('All')" data-dir-cat="All" class="dir-filter-btn px-4 py-2 rounded-xl text-xs font-semibold transition-all">All</button>
+            <button onclick="setDirectoryFilter('Creative')" data-dir-cat="Creative" class="dir-filter-btn px-4 py-2 rounded-xl text-xs font-semibold transition-all">Creative</button>
+            <button onclick="setDirectoryFilter('Business')" data-dir-cat="Business" class="dir-filter-btn px-4 py-2 rounded-xl text-xs font-semibold transition-all">Business</button>
+            <button onclick="setDirectoryFilter('Technology')" data-dir-cat="Technology" class="dir-filter-btn px-4 py-2 rounded-xl text-xs font-semibold transition-all">Technology</button>
+          </div>
+        </div>
+
+        <!-- Directory Cards Grid -->
+        <div id="directory-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mt-8"></div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS + BOTTOM CTA BANNER -->
+    <section id="how-it-works-section" class="bg-cream py-20 lg:py-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto space-y-3">
+          <div class="inline-flex items-center gap-2 text-xs font-bold tracking-[0.16em] uppercase text-coral">
+            <span class="w-4 h-[1.5px] bg-coral/60"></span>
+            SIMPLE BY DESIGN
+          </div>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-navy tracking-tight">
+            A better first impression starts here.
+          </h2>
+          <p class="text-sm sm:text-base text-muted font-body">
+            From a quick introduction to a lasting connection in three easy steps.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-14">
+          <div class="border-t border-warmborder pt-5">
+            <span class="text-[11px] font-bold tracking-widest uppercase text-coral">01 / CREATE</span>
+            <h3 class="text-lg font-bold text-navy mt-2 mb-1.5">Introduce yourself</h3>
+            <p class="text-sm text-muted leading-relaxed font-body">
+              Add your name, role, business, and the details you want people to remember.
+            </p>
+          </div>
+          <div class="border-t border-warmborder pt-5">
+            <span class="text-[11px] font-bold tracking-widest uppercase text-coral">02 / SHARE</span>
+            <h3 class="text-lg font-bold text-navy mt-2 mb-1.5">Pass it along</h3>
+            <p class="text-sm text-muted leading-relaxed font-body">
+              Share your card details via link, QR code, or download it whenever you connect.
+            </p>
+          </div>
+          <div class="border-t border-warmborder pt-5">
+            <span class="text-[11px] font-bold tracking-widest uppercase text-coral">03 / DISCOVER</span>
+            <h3 class="text-lg font-bold text-navy mt-2 mb-1.5">Keep connecting</h3>
+            <p class="text-sm text-muted leading-relaxed font-body">
+              Search the directory and get inspired by the people and businesses around you.
+            </p>
+          </div>
+        </div>
+
+        <!-- Dark Navy CTA Banner -->
+        <div class="mt-20 bg-navy rounded-[24px] px-6 py-14 sm:py-16 text-center relative overflow-hidden shadow-float">
+          <div class="absolute -top-12 -left-12 w-48 h-48 rounded-full border border-white/10 pointer-events-none"></div>
+          <div class="absolute -bottom-16 -right-12 w-56 h-56 rounded-full border border-white/10 pointer-events-none"></div>
+          <div class="relative z-10 max-w-xl mx-auto space-y-5">
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight">
+              Your next connection starts with a hello.
+            </h2>
+            <p class="text-sm sm:text-base text-white/75 font-body">
+              Make an introduction that feels like you.
+            </p>
+            <div class="pt-2">
+              <button onclick="handleCreateCardAction()"
+                class="inline-flex items-center gap-2 bg-coral hover:bg-coralhover text-white font-semibold text-sm sm:text-base px-7 py-3.5 rounded-xl shadow-md transition-all">
+                <span>Create your card</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- UPDATED FOOTER: New Logo on Left + Contact Info Center/Right (No duplicate nav links) -->
+    <footer class="bg-cream border-t border-warmborder py-10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-2.5">
+          <svg class="w-8 h-8 shrink-0" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="6" y="4" width="26" height="26" rx="7" transform="rotate(-7 6 4)" fill="#132635"/>
+            <rect x="10" y="9" width="26" height="26" rx="7" fill="#E26D52"/>
+            <path d="M17.5 17H28.5M17.5 22H25.5M17.5 27H28.5M17.5 17V27" stroke="#FAF6F1" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="31.5" cy="9.5" r="3.5" fill="#FAF6F1" stroke="#132635" stroke-width="1.8"/>
+          </svg>
+          <div>
+            <span class="text-base font-extrabold text-navy block leading-none">ECard</span>
+            <span class="text-[11px] text-muted">Digital cards &amp; modern networking</span>
+          </div>
+        </div>
+
+        <!-- Clean Contact Info -->
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-2.5 text-xs font-medium text-muted">
+          <a href="mailto:hello@ecard.co" class="inline-flex items-center gap-1.5 hover:text-navy transition-colors">
+            <span class="text-coral">✉</span> hello@ecard.co
+          </a>
+          <a href="tel:+15552345678" class="inline-flex items-center gap-1.5 hover:text-navy transition-colors">
+            <span class="text-coral">☎</span> +1 (555) 234-5678
+          </a>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="text-coral">📍</span> San Francisco, CA · Mon–Fri 9am–6pm
+          </span>
+        </div>
+
+        <!-- Copyright -->
+        <p class="text-xs text-muted font-medium shrink-0">© 2026 ECard</p>
+      </div>
+    </footer>
+  </main>

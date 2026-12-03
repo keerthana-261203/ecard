@@ -1,0 +1,163 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum CardStatus {
+  draft
+  saved
+  published
+
+  @@map("card_status")
+}
+
+enum CardEventType {
+  QR_SCAN       @map("qr_scan")
+  PHONE_CLICK   @map("phone_click")
+  WHATSAPP_CLICK @map("whatsapp_click")
+  EMAIL_CLICK   @map("email_click")
+
+  @@map("card_event_type")
+}
+
+model User {
+  id                String             @id @default(uuid()) @db.Uuid
+  name              String             @db.VarChar(100)
+  email             String             @unique @db.VarChar(200)
+  passwordHash      String             @map("password_hash") @db.VarChar(255)
+  tokenVersion      Int                @default(0) @map("token_version")
+  createdAt         DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+  cards             Card[]
+  savedConnections  SavedConnection[]
+  savedCategories   SavedCategory[]
+  passwordResets    PasswordReset[]
+
+  @@map("users")
+}
+
+model Card {
+  id               String            @id @default(uuid()) @db.Uuid
+  ownerId          String            @map("owner_id") @db.Uuid
+  owner            User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  slug             String?           @unique @db.VarChar(60)
+  status           CardStatus        @default(draft)
+  cardName         String            @default("My Business Card") @map("card_name") @db.VarChar(100)
+  template         String            @default("studio") @db.VarChar(60)
+  profileName      String            @default("") @map("profile_name") @db.VarChar(100)
+  profileTitle     String            @default("") @map("profile_title") @db.VarChar(120)
+  profileCompany   String            @default("") @map("profile_company") @db.VarChar(120)
+  profileBio       String            @default("") @map("profile_bio") @db.VarChar(500)
+  profileEmail     String            @default("") @map("profile_email") @db.VarChar(200)
+  profilePhone     String            @default("") @map("profile_phone") @db.VarChar(50)
+  profileWebsite   String            @default("") @map("profile_website") @db.VarChar(300)
+  profileLocation  String            @default("") @map("profile_location") @db.VarChar(120)
+  bookingUrl       String?           @map("booking_url") @db.VarChar(500)
+  inquiriesEnabled Boolean           @default(false) @map("inquiries_enabled")
+  links            CardLink[]
+  imageUrl         String?           @map("image_url") @db.Text
+  imagePublicId    String?           @map("image_public_id") @db.Text
+  companyLogoUrl   String?           @map("company_logo_url") @db.Text
+  companyLogoPublicId String?        @map("company_logo_public_id") @db.Text
+  designAccent     String            @default("#df6948") @map("design_accent") @db.Char(7)
+  designBackground String            @default("#fffefa") @map("design_background") @db.Char(7)
+  isPublic         Boolean           @default(true) @map("is_public")
+  createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+  savedBy          SavedConnection[]
+  events           CardEvent[]
+  inquiries        CardInquiry[]
+
+  @@index([ownerId, updatedAt])
+  @@index([status, isPublic])
+  @@map("cards")
+}
+
+model CardLink {
+  id        String   @id @default(uuid()) @db.Uuid
+  cardId    String   @map("card_id") @db.Uuid
+  card      Card     @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  sortOrder Int      @map("sort_order")
+  label     String   @db.VarChar(40)
+  url       String   @db.VarChar(500)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@unique([cardId, sortOrder])
+  @@map("card_links")
+}
+
+model SavedConnection {
+  id               String   @id @default(uuid()) @db.Uuid
+  userId           String   @map("user_id") @db.Uuid
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cardId           String?         @map("card_id") @db.Uuid
+  card             Card?           @relation(fields: [cardId], references: [id], onDelete: SetNull)
+  categoryId       String?         @map("category_id") @db.Uuid
+  category         SavedCategory?  @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  note             String?         @db.VarChar(2000)
+  isFavorite       Boolean         @default(false) @map("is_favorite")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@unique([userId, cardId])
+  @@index([cardId])
+  @@index([userId, categoryId])
+  @@index([userId, isFavorite])
+  @@map("saved_connections")
+}
+
+model SavedCategory {
+  id             String            @id @default(uuid()) @db.Uuid
+  userId         String            @map("user_id") @db.Uuid
+  user           User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name           String            @db.VarChar(60)
+  normalizedName String            @map("normalized_name") @db.VarChar(60)
+  createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+  savedCards     SavedConnection[]
+
+  @@unique([userId, normalizedName])
+  @@index([userId, name])
+  @@map("saved_categories")
+}
+
+model CardEvent {
+  id        String        @id @default(uuid()) @db.Uuid
+  cardId    String        @map("card_id") @db.Uuid
+  card      Card          @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  type      CardEventType
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([cardId, type, createdAt])
+  @@index([type, createdAt])
+  @@map("card_events")
+}
+
+model PasswordReset {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique @map("token_hash") @db.Char(64)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([userId, expiresAt])
+  @@map("password_resets")
+}
+
+model CardInquiry {
+  id        String   @id @default(uuid()) @db.Uuid
+  cardId    String   @map("card_id") @db.Uuid
+  card      Card     @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  name      String   @db.VarChar(100)
+  phone     String   @db.VarChar(50)
+  email     String   @db.VarChar(200)
+  message   String   @db.VarChar(2000)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([cardId, createdAt])
+  @@map("card_inquiries")
+}

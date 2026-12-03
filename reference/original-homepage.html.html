@@ -1,0 +1,2440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ECard — Interactive Themed Wireframe Prototype</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tailwind Custom Theme Configuration -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF6F1',
+            sand: '#F3EEE8',
+            warmborder: '#E8E1D9',
+            navy: '#132635',
+            navydeep: '#0E1D29',
+            coral: '#E26D52',
+            coralhover: '#D15C41',
+            muted: '#5A6772',
+            sage: '#E5EFE9',
+            sagetext: '#3E6B53',
+            slatebadge: '#E9EEF5',
+            slatetext: '#465A75',
+            coralsoft: '#FBEAE5',
+            plum: '#7C4D6B'
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            body: ['Inter', '"Plus Jakarta Sans"', 'sans-serif']
+          },
+          boxShadow: {
+            card: '0 10px 30px -10px rgba(19, 38, 53, 0.08)',
+            float: '0 24px 48px -12px rgba(19, 38, 53, 0.14)',
+            soft: '0 4px 14px -2px rgba(19, 38, 53, 0.06)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      background-color: #FAF6F1;
+      color: #132635;
+      overflow-x: hidden;
+    }
+    /* Strict 2-column horizontal hero layout on tablet & desktop */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+      align-items: center;
+    }
+    @media (min-width: 768px) {
+      .hero-grid {
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 3rem;
+        align-items: center;
+      }
+    }
+    input[type="range"] {
+      accent-color: #E26D52;
+    }
+    .screen-fade {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-cream text-navy antialiased selection:bg-coral/20 selection:text-navy">
+
+  <!-- ===================================================================== -->
+  <!-- 1. TOP WIREFRAME FLOW UTILITY BAR                                     -->
+  <!-- ===================================================================== -->
+  <div class="sticky top-0 z-50 bg-navydeep text-white border-b border-white/10 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-11 flex items-center justify-between gap-3">
+      <!-- Left: Wireframe Flow Switcher -->
+      <div class="flex items-center gap-2 sm:gap-3 overflow-x-auto no-scrollbar py-1">
+        <span class="hidden md:inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/60 pr-2 border-r border-white/15 shrink-0">
+          <span class="w-2 h-2 rounded-full bg-coral animate-pulse"></span>
+          Wireframe Flow
+        </span>
+        <nav class="flex items-center gap-1" id="wireframe-nav" aria-label="Wireframe Screens">
+          <button onclick="navigateTo('home')" data-wf="home" class="wf-tab px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors">
+            1. Homepage
+          </button>
+          <button onclick="navigateTo('auth')" data-wf="auth" class="wf-tab px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors">
+            2. Auth (Sign Up / Log In)
+          </button>
+          <button onclick="navigateTo('templates')" data-wf="templates" class="wf-tab px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors">
+            3. Template Gallery
+          </button>
+          <button onclick="navigateTo('editor')" data-wf="editor" class="wf-tab px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors">
+            4. Card Editor
+          </button>
+          <button onclick="navigateTo('profile')" data-wf="profile" class="wf-tab px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors">
+            5. My Profile
+          </button>
+        </nav>
+      </div>
+
+      <!-- Right: Clickable Guest View / Logged In Toggle -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="toggleQuickAuthState()" id="wf-auth-badge" title="Click to toggle Guest View vs Logged In state"
+          class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer">
+          <span id="wf-auth-dot" class="w-1.5 h-1.5 rounded-full"></span>
+          <span id="wf-auth-label">Guest View</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. MAIN APPLICATION HEADER (Adaptive for Guest / Auth / Logged-In)    -->
+  <!-- ===================================================================== -->
+  <header id="main-header" class="sticky top-11 z-40 bg-cream/95 backdrop-blur-md border-b border-warmborder/80 transition-all">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+
+      <!-- Upgraded Brand Logo: Overlapping Geometric Card / Monogram 'E' + Connection Spark -->
+      <button onclick="navigateTo('home')" class="flex items-center gap-2.5 group focus:outline-none">
+        <svg class="w-9 h-9 shrink-0 transition-transform duration-200 group-hover:scale-105" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- Back tilted navy card -->
+          <rect x="6" y="4" width="26" height="26" rx="7" transform="rotate(-7 6 4)" fill="#132635"/>
+          <!-- Front overlapping coral card -->
+          <rect x="10" y="9" width="26" height="26" rx="7" fill="#E26D52"/>
+          <!-- Geometric 'E' Monogram inside coral card -->
+          <path d="M17.5 17H28.5M17.5 22H25.5M17.5 27H28.5M17.5 17V27" stroke="#FAF6F1" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Subtle Connection Spark / Dot -->
+          <circle cx="31.5" cy="9.5" r="3.5" fill="#FAF6F1" stroke="#132635" stroke-width="1.8"/>
+        </svg>
+        <span class="text-xl font-extrabold tracking-tight text-navy">ECard</span>
+      </button>
+
+      <!-- Center Navigation Links (Hidden when on Auth Screen) -->
+      <nav id="header-center-nav" class="hidden md:flex items-center gap-8 text-sm font-medium text-muted">
+        <button onclick="scrollToHomeSection('features-section')" class="hover:text-navy transition-colors">Features</button>
+        <button onclick="scrollToHomeSection('directory-section')" class="hover:text-navy transition-colors">Directory</button>
+        <button onclick="scrollToHomeSection('how-it-works-section')" class="hover:text-navy transition-colors">How it works</button>
+      </nav>
+
+      <!-- Right Actions Area -->
+      <div class="flex items-center gap-3">
+        <!-- AUTH SCREEN ONLY: Subtle Back to Home link -->
+        <div id="header-auth-back" class="hidden">
+          <button onclick="navigateTo('home')" class="inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-navy px-3 py-1.5 rounded-xl hover:bg-sand/70 transition-colors">
+            <span>← Back to home</span>
+          </button>
+        </div>
+
+        <!-- GUEST STATE: Single clean deep navy 'Log in' pill button -->
+        <div id="header-guest-actions" class="flex items-center">
+          <button onclick="openAuthScreen('login')"
+            class="inline-flex items-center justify-center bg-navy hover:bg-navydeep text-white text-sm font-semibold px-5 py-2 rounded-full shadow-soft transition-all active:scale-[0.98]">
+            Log in
+          </button>
+        </div>
+
+        <!-- LOGGED-IN STATE: My Profile Pill + Dropdown -->
+        <div id="header-user-actions" class="hidden relative">
+          <div class="flex items-center gap-2.5">
+            <button onclick="navigateTo('templates')" class="hidden sm:inline-flex items-center gap-1.5 bg-coral hover:bg-coralhover text-white text-xs font-semibold px-3.5 py-2 rounded-full shadow-soft transition-all">
+              <span>+ Create Card</span>
+            </button>
+            <button onclick="toggleProfileDropdown()" id="profile-dropdown-btn"
+              class="flex items-center gap-2 bg-white hover:bg-sand/60 border border-warmborder pl-1.5 pr-3.5 py-1.5 rounded-full shadow-sm transition-all">
+              <div id="header-user-avatar" class="w-7 h-7 rounded-full bg-navy text-white text-xs font-bold flex items-center justify-center">
+                AM
+              </div>
+              <span class="text-sm font-semibold text-navy hidden sm:inline">My Profile</span>
+              <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Profile Dropdown Menu -->
+          <div id="profile-dropdown-menu" class="hidden absolute right-0 mt-2 w-64 bg-white rounded-2xl border border-warmborder shadow-float py-2 z-50">
+            <div class="px-4 py-2.5 border-b border-warmborder/70">
+              <p id="dropdown-user-name" class="text-sm font-bold text-navy">Alex Morgan</p>
+              <p id="dropdown-user-email" class="text-xs text-muted truncate">alex.morgan@studio.co</p>
+            </div>
+            <div class="py-1.5">
+              <button onclick="openProfileTab('cards')" class="w-full text-left px-4 py-2 text-sm text-navy hover:bg-cream flex items-center justify-between transition-colors">
+                <span class="flex items-center gap-2.5 font-medium">
+                  <svg class="w-4 h-4 text-coral" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15h4M7 11h10"/></svg>
+                  My Cards
+                </span>
+                <span id="dropdown-card-count" class="text-[11px] font-bold bg-coralsoft text-coral px-2 py-0.5 rounded-full">2</span>
+              </button>
+              <button onclick="openProfileTab('edit')" class="w-full text-left px-4 py-2 text-sm text-navy hover:bg-cream flex items-center gap-2.5 font-medium transition-colors">
+                <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8l2 2-4 4-2-2 4-4z"/></svg>
+                Edit Profile
+              </button>
+              <button onclick="openProfileTab('connections')" class="w-full text-left px-4 py-2 text-sm text-navy hover:bg-cream flex items-center justify-between transition-colors">
+                <span class="flex items-center gap-2.5 font-medium">
+                  <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  Saved Connections
+                </span>
+                <span id="dropdown-conn-count" class="text-[11px] font-bold bg-sage text-sagetext px-2 py-0.5 rounded-full">2</span>
+              </button>
+              <button onclick="openProfileTab('settings')" class="w-full text-left px-4 py-2 text-sm text-navy hover:bg-cream flex items-center gap-2.5 font-medium transition-colors">
+                <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                Settings
+              </button>
+            </div>
+            <div class="pt-1.5 border-t border-warmborder/70">
+              <button onclick="logoutUser()" class="w-full text-left px-4 py-2 text-sm text-coral hover:bg-coralsoft/60 flex items-center gap-2.5 font-semibold transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                Log Out
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- SCREEN 1: HOMEPAGE (Side-by-Side Hero + Updated Contact Footer)       -->
+  <!-- ===================================================================== -->
+  <main id="screen-home" class="screen-section screen-fade">
+
+    <!-- HERO SECTION (Strict 2-column horizontal layout on tablet & desktop) -->
+    <section class="bg-cream pt-12 pb-20 lg:pt-16 lg:pb-24 overflow-hidden">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="hero-grid">
+          <!-- LEFT COLUMN: Copy & CTAs -->
+          <div class="space-y-6">
+            <div class="inline-flex items-center gap-2.5 text-xs font-bold tracking-[0.16em] uppercase text-coral">
+              <span class="w-5 h-[2px] bg-coral/60 rounded-full"></span>
+              YOUR NETWORK, REIMAGINED
+            </div>
+            <h1 class="text-4xl sm:text-5xl lg:text-[56px] font-extrabold text-navy leading-[1.08] tracking-tight">
+              Make every <span class="text-coral">connection</span> count.
+            </h1>
+            <p class="text-base sm:text-lg text-muted leading-relaxed max-w-lg font-body">
+              One beautiful place for your digital business card, professional story, and the people worth knowing. Share who you are, wherever you go.
+            </p>
+
+            <!-- Hero CTAs side-by-side -->
+            <div class="flex flex-wrap items-center gap-3.5 pt-1">
+              <button onclick="handleCreateCardAction()"
+                class="inline-flex items-center gap-2 bg-coral hover:bg-coralhover text-white font-semibold text-sm sm:text-base px-6 py-3.5 rounded-xl shadow-soft transition-all active:scale-[0.98]">
+                <span>Create your card</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/>
+                </svg>
+              </button>
+              <button onclick="scrollToHomeSection('directory-section')"
+                class="inline-flex items-center gap-2 bg-white hover:bg-sand/60 text-navy font-semibold text-sm sm:text-base px-6 py-3.5 rounded-xl border border-warmborder shadow-sm transition-all">
+                <span>Explore directory</span>
+                <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35" stroke-linecap="round"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2 text-xs font-medium text-muted pt-1">
+              <span class="w-4 h-4 rounded-full bg-sage text-sagetext flex items-center justify-center">
+                <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              </span>
+              Create a card preview in minutes
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN (Same Horizontal Row!): Floating Maya Bennett Card Mockup -->
+          <div class="relative flex justify-center md:justify-end">
+            <div class="relative w-full max-w-[410px] py-6 px-3 sm:px-5">
+              <!-- Soft Organic Cream / Sage Backdrop Shape -->
+              <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <div class="w-72 h-72 sm:w-80 sm:h-80 rounded-full bg-gradient-to-br from-[#E2EDE6] via-[#EFE5DA] to-[#F4E7DF] opacity-90 translate-x-3 translate-y-1"></div>
+              </div>
+              <div class="absolute bottom-5 right-1 w-16 h-16 rounded-full border border-warmborder/90 pointer-events-none"></div>
+
+              <!-- Elevated Card -->
+              <div class="relative bg-white rounded-[22px] border border-warmborder shadow-float overflow-hidden transform md:-rotate-1 hover:rotate-0 transition-transform duration-500">
+                <!-- Soft Sage Header -->
+                <div class="h-24 bg-gradient-to-br from-[#DDECE4] via-[#E8F1EC] to-[#F4EFE9]"></div>
+                <div class="px-6 pb-6 -mt-10 relative">
+                  <!-- Circular Avatar -->
+                  <div class="w-16 h-16 rounded-full border-4 border-white bg-navy text-white flex items-center justify-center font-bold text-lg shadow-md overflow-hidden">
+                    <svg viewBox="0 0 64 64" class="w-full h-full">
+                      <rect width="64" height="64" fill="#2A3B4C"/>
+                      <circle cx="32" cy="24" r="11" fill="#F2D2BD"/>
+                      <path d="M14 60c2-13 10-19 18-19s16 6 18 19" fill="#132635"/>
+                      <path d="M21 22c0-8 5-13 11-13s11 5 11 13c-3-4-7-5-11-5s-8 1-11 5z" fill="#1B1918"/>
+                    </svg>
+                  </div>
+                  <div class="mt-3">
+                    <h3 class="text-xl font-extrabold text-navy">Maya Bennett</h3>
+                    <p class="text-xs font-medium text-muted">Brand Designer · Studio North</p>
+                  </div>
+                  <!-- Contact & Link Rows -->
+                  <div class="mt-5 space-y-2.5 text-xs text-muted border-t border-warmborder/70 pt-4">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-5 h-5 rounded-md bg-coralsoft text-coral flex items-center justify-center shrink-0">✦</span>
+                      <span>Creating thoughtful identities</span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-5 h-5 rounded-md bg-sage text-sagetext flex items-center justify-center shrink-0">↗</span>
+                      <span>Portfolio &amp; projects</span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-5 h-5 rounded-md bg-slatebadge text-slatetext flex items-center justify-center shrink-0">✉</span>
+                      <span>hello@studionorth.example</span>
+                    </div>
+                  </div>
+                  <!-- Deep Navy CTA -->
+                  <button onclick="connectDirectoryPerson('maya')" class="mt-5 w-full bg-navy hover:bg-navydeep text-white text-xs font-semibold py-3 rounded-xl transition-colors flex items-center justify-center gap-1.5">
+                    <span>Connect with Maya</span>
+                    <span>↗</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Floating Pill Badge: Top Right -->
+              <div class="hidden sm:flex items-center gap-2 bg-white border border-warmborder shadow-card px-3.5 py-2 rounded-full text-[11px] font-semibold text-navy absolute top-5 right-0">
+                <span class="text-coral">✦</span> Your story, beautifully told
+              </div>
+              <!-- Floating Pill Badge: Bottom Left -->
+              <div class="hidden sm:flex items-center gap-2 bg-white border border-warmborder shadow-card px-3.5 py-2 rounded-full text-[11px] font-semibold text-navy absolute bottom-7 -left-2">
+                <span class="text-coral">🔗</span> All your links in one place
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES SECTION -->
+    <section id="features-section" class="bg-white py-20 lg:py-24 border-y border-warmborder/60">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto space-y-3">
+          <div class="inline-flex items-center gap-2 text-xs font-bold tracking-[0.16em] uppercase text-coral">
+            <span class="w-4 h-[1.5px] bg-coral/60"></span>
+            MORE THAN A BUSINESS CARD
+          </div>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-navy tracking-tight">
+            Everything you need to be remembered.
+          </h2>
+          <p class="text-sm sm:text-base text-muted font-body">
+            Introduce yourself with more than a name and number. Bring your work, links, and network together in one simple experience.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-14">
+          <div class="bg-white rounded-[18px] border border-warmborder p-7 hover:shadow-card transition-shadow">
+            <div class="w-11 h-11 rounded-xl bg-coralsoft text-coral flex items-center justify-center mb-5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M14 10h4M14 14h3"/></svg>
+            </div>
+            <h3 class="text-lg font-bold text-navy mb-2">Digital business cards</h3>
+            <p class="text-sm text-muted leading-relaxed font-body">
+              Create a polished introduction with your contact details and share it whenever a new opportunity comes along.
+            </p>
+          </div>
+
+          <div class="bg-white rounded-[18px] border border-warmborder p-7 hover:shadow-card transition-shadow">
+            <div class="w-11 h-11 rounded-xl bg-sage text-sagetext flex items-center justify-center mb-5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" stroke-linecap="round"/></svg>
+            </div>
+            <h3 class="text-lg font-bold text-navy mb-2">Your professional profile</h3>
+            <p class="text-sm text-muted leading-relaxed font-body">
+              Put your role, work, website, and important links together so people get the full picture of what you do.
+            </p>
+          </div>
+
+          <div class="bg-white rounded-[18px] border border-warmborder p-7 hover:shadow-card transition-shadow">
+            <div class="w-11 h-11 rounded-xl bg-slatebadge text-slatetext flex items-center justify-center mb-5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <h3 class="text-lg font-bold text-navy mb-2">Discover your people</h3>
+            <p class="text-sm text-muted leading-relaxed font-body">
+              Explore a searchable directory of professionals and businesses, and find your next great connection.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DIRECTORY SECTION -->
+    <section id="directory-section" class="bg-sand py-20 lg:py-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="space-y-2.5">
+          <div class="inline-flex items-center gap-2 text-xs font-bold tracking-[0.16em] uppercase text-coral">
+            <span class="w-4 h-[1.5px] bg-coral/60"></span>
+            THE ECARD DIRECTORY
+          </div>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-navy tracking-tight">
+            Meet people doing great things.
+          </h2>
+          <p class="text-sm sm:text-base text-muted font-body">
+            Browse a sample of creative minds and growing businesses.
+          </p>
+        </div>
+
+        <!-- Search & Category Filter Row -->
+        <div class="mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="relative w-full sm:max-w-md">
+            <svg class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35" stroke-linecap="round"/>
+            </svg>
+            <input id="directory-search" type="text" oninput="renderDirectory()" placeholder="Search names, roles, businesses..."
+              class="w-full bg-white border border-warmborder rounded-xl pl-10 pr-4 py-2.5 text-sm text-navy placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-coral/30 focus:border-coral" />
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2" id="directory-filters">
+            <button onclick="setDirectoryFilter('All')" data-dir-cat="All" class="dir-filter-btn px-4 py-2 rounded-xl text-xs font-semibold transition-all">All</button>
+            <button onclick="setDirectoryFilter('Creative')" data-dir-cat="Creative" class="dir-filter-btn px-4 py-2 rounded-xl text-xs font-semibold transition-all">Creative</button>
+            <button onclick="setDirectoryFilter('Business')" data-dir-cat="Business" class="dir-filter-btn px-4 py-2 rounded-xl text-xs font-semibold transition-all">Business</button>
+            <button onclick="setDirectoryFilter('Technology')" data-dir-cat="Technology" class="dir-filter-btn px-4 py-2 rounded-xl text-xs font-semibold transition-all">Technology</button>
+          </div>
+        </div>
+
+        <!-- Directory Cards Grid -->
+        <div id="directory-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mt-8"></div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS + BOTTOM CTA BANNER -->
+    <section id="how-it-works-section" class="bg-cream py-20 lg:py-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto space-y-3">
+          <div class="inline-flex items-center gap-2 text-xs font-bold tracking-[0.16em] uppercase text-coral">
+            <span class="w-4 h-[1.5px] bg-coral/60"></span>
+            SIMPLE BY DESIGN
+          </div>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-navy tracking-tight">
+            A better first impression starts here.
+          </h2>
+          <p class="text-sm sm:text-base text-muted font-body">
+            From a quick introduction to a lasting connection in three easy steps.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-14">
+          <div class="border-t border-warmborder pt-5">
+            <span class="text-[11px] font-bold tracking-widest uppercase text-coral">01 / CREATE</span>
+            <h3 class="text-lg font-bold text-navy mt-2 mb-1.5">Introduce yourself</h3>
+            <p class="text-sm text-muted leading-relaxed font-body">
+              Add your name, role, business, and the details you want people to remember.
+            </p>
+          </div>
+          <div class="border-t border-warmborder pt-5">
+            <span class="text-[11px] font-bold tracking-widest uppercase text-coral">02 / SHARE</span>
+            <h3 class="text-lg font-bold text-navy mt-2 mb-1.5">Pass it along</h3>
+            <p class="text-sm text-muted leading-relaxed font-body">
+              Share your card details via link, QR code, or download it whenever you connect.
+            </p>
+          </div>
+          <div class="border-t border-warmborder pt-5">
+            <span class="text-[11px] font-bold tracking-widest uppercase text-coral">03 / DISCOVER</span>
+            <h3 class="text-lg font-bold text-navy mt-2 mb-1.5">Keep connecting</h3>
+            <p class="text-sm text-muted leading-relaxed font-body">
+              Search the directory and get inspired by the people and businesses around you.
+            </p>
+          </div>
+        </div>
+
+        <!-- Dark Navy CTA Banner -->
+        <div class="mt-20 bg-navy rounded-[24px] px-6 py-14 sm:py-16 text-center relative overflow-hidden shadow-float">
+          <div class="absolute -top-12 -left-12 w-48 h-48 rounded-full border border-white/10 pointer-events-none"></div>
+          <div class="absolute -bottom-16 -right-12 w-56 h-56 rounded-full border border-white/10 pointer-events-none"></div>
+          <div class="relative z-10 max-w-xl mx-auto space-y-5">
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight">
+              Your next connection starts with a hello.
+            </h2>
+            <p class="text-sm sm:text-base text-white/75 font-body">
+              Make an introduction that feels like you.
+            </p>
+            <div class="pt-2">
+              <button onclick="handleCreateCardAction()"
+                class="inline-flex items-center gap-2 bg-coral hover:bg-coralhover text-white font-semibold text-sm sm:text-base px-7 py-3.5 rounded-xl shadow-md transition-all">
+                <span>Create your card</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- UPDATED FOOTER: New Logo on Left + Contact Info Center/Right (No duplicate nav links) -->
+    <footer class="bg-cream border-t border-warmborder py-10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-2.5">
+          <svg class="w-8 h-8 shrink-0" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="6" y="4" width="26" height="26" rx="7" transform="rotate(-7 6 4)" fill="#132635"/>
+            <rect x="10" y="9" width="26" height="26" rx="7" fill="#E26D52"/>
+            <path d="M17.5 17H28.5M17.5 22H25.5M17.5 27H28.5M17.5 17V27" stroke="#FAF6F1" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="31.5" cy="9.5" r="3.5" fill="#FAF6F1" stroke="#132635" stroke-width="1.8"/>
+          </svg>
+          <div>
+            <span class="text-base font-extrabold text-navy block leading-none">ECard</span>
+            <span class="text-[11px] text-muted">Digital cards &amp; modern networking</span>
+          </div>
+        </div>
+
+        <!-- Clean Contact Info -->
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-2.5 text-xs font-medium text-muted">
+          <a href="mailto:hello@ecard.co" class="inline-flex items-center gap-1.5 hover:text-navy transition-colors">
+            <span class="text-coral">✉</span> hello@ecard.co
+          </a>
+          <a href="tel:+15552345678" class="inline-flex items-center gap-1.5 hover:text-navy transition-colors">
+            <span class="text-coral">☎</span> +1 (555) 234-5678
+          </a>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="text-coral">📍</span> San Francisco, CA · Mon–Fri 9am–6pm
+          </span>
+        </div>
+
+        <!-- Copyright -->
+        <p class="text-xs text-muted font-medium shrink-0">© 2026 ECard</p>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- SCREEN 2: AUTHENTICATION SCREEN (Sign Up / Log In)                    -->
+  <!-- ===================================================================== -->
+  <section id="screen-auth" class="screen-section hidden screen-fade min-h-[calc(100vh-108px)] bg-cream py-12 px-4 flex items-center justify-center">
+    <div class="w-full max-w-md bg-white rounded-[22px] border border-warmborder shadow-float p-7 sm:p-9">
+      <!-- Pending Template Notice (Shown if user came from clicking a locked template) -->
+      <div id="auth-pending-notice" class="hidden mb-5 px-3.5 py-2.5 rounded-xl bg-coralsoft/70 border border-coral/25 text-xs font-semibold text-navy flex items-center gap-2">
+        <span class="text-coral">✦</span>
+        <span id="auth-pending-text">Sign in to customize your selected template.</span>
+      </div>
+
+      <!-- Auth Header -->
+      <div class="text-center mb-6">
+        <svg class="w-11 h-11 mx-auto mb-3" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="4" width="26" height="26" rx="7" transform="rotate(-7 6 4)" fill="#132635"/>
+          <rect x="10" y="9" width="26" height="26" rx="7" fill="#E26D52"/>
+          <path d="M17.5 17H28.5M17.5 22H25.5M17.5 27H28.5M17.5 17V27" stroke="#FAF6F1" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="31.5" cy="9.5" r="3.5" fill="#FAF6F1" stroke="#132635" stroke-width="1.8"/>
+        </svg>
+        <h2 id="auth-screen-title" class="text-2xl font-extrabold text-navy">Welcome back</h2>
+        <p id="auth-screen-subtitle" class="text-xs text-muted mt-1">Sign in to customize templates and manage your cards.</p>
+      </div>
+
+      <!-- Segmented Switch: Log in | Create account -->
+      <div class="grid grid-cols-2 bg-sand p-1 rounded-xl mb-6">
+        <button onclick="switchAuthMode('login')" id="auth-tab-login" class="py-2 text-xs font-bold rounded-lg transition-all">Log in</button>
+        <button onclick="switchAuthMode('signup')" id="auth-tab-signup" class="py-2 text-xs font-bold rounded-lg transition-all">Create account</button>
+      </div>
+
+      <!-- Auth Form -->
+      <form onsubmit="submitAuthForm(event)" class="space-y-4">
+        <div id="auth-screen-name-wrap" class="hidden">
+          <label class="block text-xs font-semibold text-navy mb-1.5">Full Name</label>
+          <input id="auth-screen-name" type="text" placeholder="Alex Morgan" value="Alex Morgan"
+            class="w-full bg-cream/60 border border-warmborder rounded-xl px-3.5 py-2.5 text-sm text-navy focus:outline-none focus:ring-2 focus:ring-coral/30 focus:border-coral" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-navy mb-1.5">Email Address</label>
+          <input id="auth-screen-email" type="email" required value="alex.morgan@studio.co"
+            class="w-full bg-cream/60 border border-warmborder rounded-xl px-3.5 py-2.5 text-sm text-navy focus:outline-none focus:ring-2 focus:ring-coral/30 focus:border-coral" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-navy mb-1.5">Password</label>
+          <input id="auth-screen-password" type="password" required value="••••••••••"
+            class="w-full bg-cream/60 border border-warmborder rounded-xl px-3.5 py-2.5 text-sm text-navy focus:outline-none focus:ring-2 focus:ring-coral/30 focus:border-coral" />
+        </div>
+
+        <button type="submit" id="auth-screen-submit"
+          class="w-full bg-coral hover:bg-coralhover text-white font-semibold text-sm py-3 rounded-xl shadow-soft transition-all">
+          Log in
+        </button>
+      </form>
+
+      <!-- Divider -->
+      <div class="relative my-5 text-center">
+        <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-warmborder"></div></div>
+        <span class="relative bg-white px-3 text-[11px] font-medium text-muted">or continue with</span>
+      </div>
+
+      <!-- Continue with Google -->
+      <button onclick="completeLogin()"
+        class="w-full bg-white hover:bg-sand/60 border border-warmborder text-navy font-semibold text-sm py-2.5 rounded-xl flex items-center justify-center gap-2.5 transition-all">
+        <svg class="w-4 h-4" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+          <path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/>
+          <path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 0 0 0 10.76l3.98-3.09z"/>
+          <path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+        </svg>
+        Continue with Google
+      </button>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SCREEN 3: TEMPLATE GALLERY (Stacked Filters & Guest Preview Gate)     -->
+  <!-- ===================================================================== -->
+  <section id="screen-templates" class="screen-section hidden screen-fade min-h-[calc(100vh-108px)] bg-cream py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <!-- Guest Preview Banner (Visible only when logged out) -->
+      <div id="guest-preview-banner" class="hidden mb-7 bg-sand border border-warmborder rounded-2xl px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 text-xs sm:text-sm font-medium text-navy">
+          <span class="w-6 h-6 rounded-full bg-coralsoft text-coral flex items-center justify-center shrink-0 text-xs">👁</span>
+          <span>You're browsing in <strong>preview mode</strong> — sign in to customize and save a template.</span>
+        </div>
+        <button onclick="openAuthScreen('signup')" class="shrink-0 bg-navy hover:bg-navydeep text-white text-xs font-semibold px-4 py-2 rounded-xl transition-colors">
+          Sign in to unlock →
+        </button>
+      </div>
+
+      <!-- Top Header Area: Stacked Heading, Description, and Category Filter Pills directly below -->
+      <div class="pb-8 border-b border-warmborder space-y-5">
+        <div class="space-y-2">
+          <div class="inline-flex items-center gap-2 text-xs font-bold tracking-[0.16em] uppercase text-coral">
+            <span class="w-4 h-[1.5px] bg-coral/60"></span>
+            TEMPLATE GALLERY
+          </div>
+          <h1 class="text-3xl sm:text-4xl font-extrabold text-navy tracking-tight">Choose a template to start</h1>
+          <p class="text-sm sm:text-base text-muted max-w-2xl font-body">
+            Pick a pre-designed style or start from scratch to build your digital card.
+          </p>
+        </div>
+
+        <!-- Category Filter Pills Directly Below Heading & Description -->
+        <div class="flex flex-wrap items-center gap-2 pt-1" id="template-filters">
+          <button onclick="setTemplateFilter('All')" data-tpl-cat="All" class="tpl-filter-btn px-4 py-2 rounded-xl text-xs font-semibold transition-all">All</button>
+          <button onclick="setTemplateFilter('Minimal')" data-tpl-cat="Minimal" class="tpl-filter-btn px-4 py-2 rounded-xl text-xs font-semibold transition-all">Minimal</button>
+          <button onclick="setTemplateFilter('Creative')" data-tpl-cat="Creative" class="tpl-filter-btn px-4 py-2 rounded-xl text-xs font-semibold transition-all">Creative</button>
+          <button onclick="setTemplateFilter('Executive')" data-tpl-cat="Executive" class="tpl-filter-btn px-4 py-2 rounded-xl text-xs font-semibold transition-all">Executive</button>
+          <button onclick="setTemplateFilter('Tech')" data-tpl-cat="Tech" class="tpl-filter-btn px-4 py-2 rounded-xl text-xs font-semibold transition-all">Tech</button>
+        </div>
+      </div>
+
+      <!-- Templates Grid -->
+      <div id="template-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7 mt-9"></div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SCREEN 4: CARD EDITOR (3-Tab Controls + Live Preview)                 -->
+  <!-- ===================================================================== -->
+  <section id="screen-editor" class="screen-section hidden screen-fade min-h-[calc(100vh-108px)] bg-sand flex flex-col">
+    <!-- Editor Top Action Bar -->
+    <div class="bg-white border-b border-warmborder px-4 sm:px-6 py-3">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button onclick="navigateTo('templates')" class="inline-flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-navy px-2.5 py-1.5 rounded-lg hover:bg-cream transition-colors">
+            ← Back to Templates
+          </button>
+          <div class="h-5 w-[1px] bg-warmborder hidden sm:block"></div>
+          <input id="editor-card-title" type="text" value="My Primary Business Card" oninput="updateEditorField('title', this.value)"
+            class="text-sm sm:text-base font-bold text-navy bg-transparent border border-transparent hover:border-warmborder focus:border-coral focus:bg-cream/50 rounded-lg px-2.5 py-1 focus:outline-none w-44 sm:w-64 transition-colors" />
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-2.5">
+          <button onclick="saveCardToProfile('Draft')"
+            class="px-3.5 py-2 rounded-xl border border-warmborder bg-white hover:bg-cream text-xs font-semibold text-navy transition-colors">
+            Save Draft
+          </button>
+          <button onclick="openDownloadModal()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-warmborder bg-white hover:bg-cream text-xs font-semibold text-navy transition-colors">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download
+          </button>
+          <button onclick="saveAndOpenShare()"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-coral hover:bg-coralhover text-white text-xs font-semibold shadow-soft transition-colors">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            Share
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Editor Workspace -->
+    <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT PANEL: 3-Tab Organized Controls -->
+      <div class="lg:col-span-5 bg-white rounded-[20px] border border-warmborder shadow-sm overflow-hidden">
+        <!-- Tabs: Details | Contact & Links | Design -->
+        <div class="grid grid-cols-3 border-b border-warmborder bg-cream/70 p-1.5 gap-1">
+          <button onclick="switchEditorTab('details')" id="ed-tab-details" class="py-2 rounded-xl text-xs font-bold transition-all">Details</button>
+          <button onclick="switchEditorTab('contact')" id="ed-tab-contact" class="py-2 rounded-xl text-xs font-bold transition-all">Contact &amp; Links</button>
+          <button onclick="switchEditorTab('design')" id="ed-tab-design" class="py-2 rounded-xl text-xs font-bold transition-all">Design</button>
+        </div>
+
+        <!-- TAB 1: DETAILS -->
+        <div id="ed-panel-details" class="p-5 space-y-4 max-h-[640px] overflow-y-auto">
+          <div>
+            <label class="block text-xs font-semibold text-navy mb-1">Full Name</label>
+            <input id="ed-name" type="text" oninput="updateEditorField('name', this.value)" class="w-full bg-cream/50 border border-warmborder rounded-xl px-3.5 py-2 text-sm text-navy focus:outline-none focus:border-coral" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-navy mb-1">Job Title / Role</label>
+              <input id="ed-role" type="text" oninput="updateEditorField('role', this.value)" class="w-full bg-cream/50 border border-warmborder rounded-xl px-3.5 py-2 text-sm text-navy focus:outline-none focus:border-coral" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-navy mb-1">Company / Brand</label>
+              <input id="ed-company" type="text" oninput="updateEditorField('company', this.value)" class="w-full bg-cream/50 border border-warmborder rounded-xl px-3.5 py-2 text-sm text-navy focus:outline-none focus:border-coral" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-navy mb-1">Short Bio / Tagline</label>
+            <textarea id="ed-bio" rows="2" oninput="updateEditorField('bio', this.value)" class="w-full bg-cream/50 border border-warmborder rounded-xl px-3.5 py-2 text-sm text-navy focus:outline-none focus:border-coral"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-navy mb-1">Location (City, Country)</label>
+            <input id="ed-location" type="text" oninput="updateEditorField('location', this.value)" placeholder="San Francisco, USA"
+              class="w-full bg-cream/50 border border-warmborder rounded-xl px-3.5 py-2 text-sm text-navy focus:outline-none focus:border-coral" />
+          </div>
+          <div class="pt-2 border-t border-warmborder/70">
+            <label class="block text-xs font-semibold text-navy mb-2">Avatar Preset / Photo URL</label>
+            <div class="flex items-center gap-2.5 mb-2.5" id="ed-avatar-presets"></div>
+            <input id="ed-photo-url" type="url" oninput="updateEditorField('photoUrl', this.value)" placeholder="Optional: https://example.com/photo.jpg"
+              class="w-full bg-cream/50 border border-warmborder rounded-xl px-3 py-1.5 text-xs text-navy focus:outline-none focus:border-coral" />
+          </div>
+        </div>
+
+        <!-- TAB 2: CONTACT & LINKS -->
+        <div id="ed-panel-contact" class="hidden p-5 space-y-4 max-h-[640px] overflow-y-auto">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-navy mb-1">Email Address</label>
+              <input id="ed-email" type="email" oninput="updateEditorField('email', this.value)" class="w-full bg-cream/50 border border-warmborder rounded-xl px-3.5 py-2 text-sm text-navy focus:outline-none focus:border-coral" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-navy mb-1">Phone Number</label>
+              <input id="ed-phone" type="text" oninput="updateEditorField('phone', this.value)" placeholder="+1 (555) 987-6543"
+                class="w-full bg-cream/50 border border-warmborder rounded-xl px-3.5 py-2 text-sm text-navy focus:outline-none focus:border-coral" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-navy mb-1">Website URL</label>
+            <input id="ed-website" type="text" oninput="updateEditorField('website', this.value)" class="w-full bg-cream/50 border border-warmborder rounded-xl px-3.5 py-2 text-sm text-navy focus:outline-none focus:border-coral" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-navy mb-1">LinkedIn Handle</label>
+            <input id="ed-linkedin" type="text" oninput="updateEditorField('linkedin', this.value)" placeholder="linkedin.com/in/alexmorgan"
+              class="w-full bg-cream/50 border border-warmborder rounded-xl px-3.5 py-2 text-sm text-navy focus:outline-none focus:border-coral" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-navy mb-1">Instagram / Portfolio Handle</label>
+            <input id="ed-portfolio" type="text" oninput="updateEditorField('portfolio', this.value)" placeholder="@alexmorgan.design"
+              class="w-full bg-cream/50 border border-warmborder rounded-xl px-3.5 py-2 text-sm text-navy focus:outline-none focus:border-coral" />
+          </div>
+          <div class="pt-2 border-t border-warmborder/70">
+            <label class="block text-xs font-semibold text-navy mb-1">Primary CTA Button Text</label>
+            <input id="ed-cta" type="text" oninput="updateEditorField('ctaText', this.value)" placeholder="Connect with me"
+              class="w-full bg-cream/50 border border-warmborder rounded-xl px-3.5 py-2 text-sm text-navy focus:outline-none focus:border-coral" />
+            <div class="flex flex-wrap gap-1.5 mt-2">
+              <button type="button" onclick="setCtaPreset('Connect with me')" class="px-2.5 py-1 rounded-lg bg-sand hover:bg-warmborder text-[11px] font-semibold text-navy">Connect with me</button>
+              <button type="button" onclick="setCtaPreset('Book a call')" class="px-2.5 py-1 rounded-lg bg-sand hover:bg-warmborder text-[11px] font-semibold text-navy">Book a call</button>
+              <button type="button" onclick="setCtaPreset('Save contact')" class="px-2.5 py-1 rounded-lg bg-sand hover:bg-warmborder text-[11px] font-semibold text-navy">Save contact</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: DESIGN -->
+        <div id="ed-panel-design" class="hidden p-5 space-y-5 max-h-[640px] overflow-y-auto">
+          <div>
+            <label class="block text-xs font-semibold text-navy mb-2">Template Style</label>
+            <div class="grid grid-cols-2 gap-2" id="ed-template-switcher"></div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-navy mb-2">Accent Color</label>
+            <div class="flex items-center gap-3" id="ed-accent-swatches"></div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-navy mb-2">Card Background</label>
+            <div class="grid grid-cols-3 gap-2.5">
+              <button onclick="updateEditorField('bg', '#FFFFFF')" id="bg-btn-white" class="py-2.5 px-3 rounded-xl border border-warmborder bg-white text-xs font-semibold text-navy transition-all">White</button>
+              <button onclick="updateEditorField('bg', '#FAF6F1')" id="bg-btn-cream" class="py-2.5 px-3 rounded-xl border border-warmborder bg-cream text-xs font-semibold text-navy transition-all">Warm Cream</button>
+              <button onclick="updateEditorField('bg', '#132635')" id="bg-btn-navy" class="py-2.5 px-3 rounded-xl border border-warmborder bg-navy text-xs font-semibold text-white transition-all">Dark Navy</button>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="text-xs font-semibold text-navy">Corner Radius</label>
+              <span id="ed-radius-val" class="text-xs font-bold text-coral">20px</span>
+            </div>
+            <input id="ed-radius" type="range" min="8" max="32" value="20" oninput="updateEditorField('radius', this.value)" class="w-full cursor-pointer" />
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT PANEL: Live Card Preview -->
+      <div class="lg:col-span-7 flex flex-col items-center">
+        <!-- Frame Toggle -->
+        <div class="inline-flex items-center bg-white border border-warmborder rounded-xl p-1 shadow-sm mb-6">
+          <button onclick="setPreviewFrame('desktop')" id="frame-btn-desktop" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            Desktop Card
+          </button>
+          <button onclick="setPreviewFrame('mobile')" id="frame-btn-mobile" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            Mobile View
+          </button>
+        </div>
+
+        <div id="editor-preview-stage" class="w-full flex items-center justify-center py-6 px-4 rounded-[24px] bg-cream border border-warmborder/80 min-h-[500px] transition-all"></div>
+        <p class="text-[11px] text-muted mt-4">Live preview updates automatically as you edit details, links, or design.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SCREEN 5: MY PROFILE HUB                                              -->
+  <!-- ===================================================================== -->
+  <section id="screen-profile" class="screen-section hidden screen-fade min-h-[calc(100vh-108px)] bg-cream py-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+        <!-- LEFT SIDEBAR -->
+        <aside class="lg:col-span-3 bg-white rounded-[20px] border border-warmborder p-4 shadow-sm">
+          <div class="flex items-center gap-3 pb-4 mb-3 border-b border-warmborder/70 px-2">
+            <div id="sidebar-avatar" class="w-11 h-11 rounded-full bg-navy text-white font-bold text-sm flex items-center justify-center shrink-0">AM</div>
+            <div class="min-w-0">
+              <h3 id="sidebar-name" class="text-sm font-bold text-navy truncate">Alex Morgan</h3>
+              <p id="sidebar-headline" class="text-xs text-muted truncate">Product Designer</p>
+            </div>
+          </div>
+
+          <nav class="space-y-1">
+            <button onclick="openProfileTab('cards')" data-ptab="cards" class="profile-nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-between transition-colors">
+              <span class="flex items-center gap-2.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15h4M7 11h10"/></svg>
+                My Cards
+              </span>
+              <span id="sidebar-card-count" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-coralsoft text-coral">2</span>
+            </button>
+
+            <button onclick="openProfileTab('edit')" data-ptab="edit" class="profile-nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8l2 2-4 4-2-2 4-4z"/></svg>
+              Edit Profile
+            </button>
+
+            <button onclick="openProfileTab('connections')" data-ptab="connections" class="profile-nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-between transition-colors">
+              <span class="flex items-center gap-2.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                Saved Connections
+              </span>
+              <span id="sidebar-conn-count" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sage text-sagetext">2</span>
+            </button>
+
+            <button onclick="openProfileTab('settings')" data-ptab="settings" class="profile-nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              Settings
+            </button>
+
+            <div class="pt-3 mt-3 border-t border-warmborder/70">
+              <button onclick="logoutUser()" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold text-coral hover:bg-coralsoft/60 flex items-center gap-2.5 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                Log Out
+              </button>
+            </div>
+          </nav>
+        </aside>
+
+        <!-- RIGHT CONTENT AREA -->
+        <div class="lg:col-span-9">
+
+          <!-- PANEL 1: MY CARDS -->
+          <div id="profile-tab-cards" class="profile-panel space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-navy">My Cards</h1>
+                <p class="text-sm text-muted mt-0.5">Manage your published digital business cards and saved drafts.</p>
+              </div>
+              <button onclick="navigateTo('templates')"
+                class="inline-flex items-center justify-center gap-2 bg-coral hover:bg-coralhover text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow-soft transition-all">
+                <span>+ Create New Card</span>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2 border-b border-warmborder pb-3">
+              <button onclick="setMyCardsFilter('All')" data-mc-filter="All" class="mc-filter-btn px-4 py-1.5 rounded-lg text-xs font-semibold transition-all">All Cards</button>
+              <button onclick="setMyCardsFilter('Published')" data-mc-filter="Published" class="mc-filter-btn px-4 py-1.5 rounded-lg text-xs font-semibold transition-all">Published</button>
+              <button onclick="setMyCardsFilter('Draft')" data-mc-filter="Draft" class="mc-filter-btn px-4 py-1.5 rounded-lg text-xs font-semibold transition-all">Drafts</button>
+            </div>
+
+            <div id="my-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+          </div>
+
+          <!-- PANEL 2: EDIT PROFILE -->
+          <div id="profile-tab-edit" class="profile-panel hidden">
+            <div class="bg-white rounded-[20px] border border-warmborder p-6 sm:p-8 shadow-sm">
+              <h2 class="text-2xl font-extrabold text-navy">Edit Profile</h2>
+              <p class="text-sm text-muted mt-1 mb-6">Update your default display name, headline, bio, and profile photo.</p>
+
+              <div class="flex items-center gap-4 pb-6 mb-6 border-b border-warmborder/70">
+                <div id="edit-profile-avatar" class="w-16 h-16 rounded-full bg-navy text-white font-bold text-xl flex items-center justify-center">AM</div>
+                <div>
+                  <button onclick="showToast('Photo upload picker opened (wireframe preview)')" class="px-4 py-2 rounded-xl border border-warmborder bg-cream hover:bg-sand text-xs font-semibold text-navy transition-colors">
+                    Change profile photo
+                  </button>
+                  <p class="text-[11px] text-muted mt-1.5">JPG, PNG or SVG. Max 2MB.</p>
+                </div>
+              </div>
+
+              <form onsubmit="saveProfileForm(event)" class="space-y-5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-semibold text-navy mb-1.5">Display Name</label>
+                    <input id="prof-name" type="text" class="w-full bg-cream/60 border border-warmborder rounded-xl px-3.5 py-2.5 text-sm text-navy focus:outline-none focus:border-coral" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-navy mb-1.5">Email Address</label>
+                    <input id="prof-email" type="email" class="w-full bg-cream/60 border border-warmborder rounded-xl px-3.5 py-2.5 text-sm text-navy focus:outline-none focus:border-coral" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-navy mb-1.5">Default Headline / Role</label>
+                  <input id="prof-headline" type="text" class="w-full bg-cream/60 border border-warmborder rounded-xl px-3.5 py-2.5 text-sm text-navy focus:outline-none focus:border-coral" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-navy mb-1.5">Bio</label>
+                  <textarea id="prof-bio" rows="3" class="w-full bg-cream/60 border border-warmborder rounded-xl px-3.5 py-2.5 text-sm text-navy focus:outline-none focus:border-coral"></textarea>
+                </div>
+                <div class="pt-2 flex justify-end">
+                  <button type="submit" class="bg-coral hover:bg-coralhover text-white font-semibold text-sm px-6 py-2.5 rounded-xl shadow-soft transition-all">
+                    Save Changes
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- PANEL 3: SAVED CONNECTIONS -->
+          <div id="profile-tab-connections" class="profile-panel hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-navy">Saved Connections</h2>
+                <p class="text-sm text-muted mt-0.5">People you've connected with from the ECard Directory.</p>
+              </div>
+              <button onclick="scrollToHomeSection('directory-section')" class="px-4 py-2 rounded-xl border border-warmborder bg-white hover:bg-sand text-xs font-semibold text-navy transition-colors">
+                Browse Directory →
+              </button>
+            </div>
+            <div id="saved-connections-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          </div>
+
+          <!-- PANEL 4: SETTINGS (Comprehensive Wireframe Settings) -->
+          <div id="profile-tab-settings" class="profile-panel hidden space-y-6">
+            <div class="bg-white rounded-[20px] border border-warmborder p-6 sm:p-8 shadow-sm space-y-6">
+              <div>
+                <h2 class="text-2xl font-extrabold text-navy">Settings</h2>
+                <p class="text-sm text-muted mt-1">Manage directory visibility, custom URL, notifications, and account security.</p>
+              </div>
+
+              <!-- Directory Visibility -->
+              <div class="flex items-center justify-between p-4 rounded-xl bg-cream border border-warmborder gap-4">
+                <div>
+                  <p class="text-sm font-bold text-navy">Directory Visibility</p>
+                  <p class="text-xs text-muted">List my primary card in the public Directory</p>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                  <input id="settings-directory-toggle" type="checkbox" checked onchange="toggleSetting('publicDirectory', this.checked)" class="sr-only peer" />
+                  <div class="w-11 h-6 bg-warmborder rounded-full peer peer-checked:bg-coral after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+                </label>
+              </div>
+
+              <!-- Custom Profile URL Slug -->
+              <div>
+                <label class="block text-xs font-semibold text-navy mb-1.5">Custom Profile URL Slug</label>
+                <div class="flex items-center rounded-xl border border-warmborder bg-cream/60 overflow-hidden">
+                  <span class="px-3.5 py-2.5 text-xs font-semibold text-muted bg-sand border-r border-warmborder">ecard.co/</span>
+                  <input id="settings-handle" type="text" value="alex-morgan" oninput="state.user.handle = this.value.trim() || 'alex-morgan'"
+                    class="flex-1 bg-transparent px-3 py-2.5 text-sm font-medium text-navy focus:outline-none" />
+                </div>
+              </div>
+
+              <!-- Email Notification Toggles -->
+              <div class="pt-4 border-t border-warmborder/70 space-y-4">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-muted">Email Notifications</h3>
+                <div class="flex items-center justify-between gap-4">
+                  <div>
+                    <p class="text-sm font-semibold text-navy">New connections</p>
+                    <p class="text-xs text-muted">Get notified when someone saves your business card.</p>
+                  </div>
+                  <input type="checkbox" checked class="w-4 h-4 accent-coral cursor-pointer" />
+                </div>
+                <div class="flex items-center justify-between gap-4">
+                  <div>
+                    <p class="text-sm font-semibold text-navy">Card views weekly digest</p>
+                    <p class="text-xs text-muted">Receive a weekly summary of profile views and link clicks.</p>
+                  </div>
+                  <input type="checkbox" checked class="w-4 h-4 accent-coral cursor-pointer" />
+                </div>
+              </div>
+
+              <!-- Account Security -->
+              <div class="pt-4 border-t border-warmborder/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-muted mb-1">Account Security</h3>
+                  <p class="text-sm font-semibold text-navy">Password</p>
+                  <p class="text-xs text-muted">Last updated 3 months ago.</p>
+                </div>
+                <button onclick="openModal('password-modal')" class="px-4 py-2 rounded-xl border border-warmborder bg-cream hover:bg-sand text-xs font-semibold text-navy transition-colors shrink-0">
+                  Change Password
+                </button>
+              </div>
+
+              <div class="pt-2 flex justify-end">
+                <button onclick="showToast('Settings saved successfully!')" class="bg-navy hover:bg-navydeep text-white font-semibold text-sm px-5 py-2.5 rounded-xl transition-colors">
+                  Save Preferences
+                </button>
+              </div>
+            </div>
+
+            <!-- Danger Zone -->
+            <div class="bg-white rounded-[20px] border border-coral/35 p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h3 class="text-sm font-extrabold text-coral">Danger Zone</h3>
+                <p class="text-xs text-muted mt-0.5">Permanently delete your ECard account and all saved digital business cards.</p>
+              </div>
+              <button onclick="openModal('delete-account-modal')" class="px-4 py-2.5 rounded-xl bg-coralsoft hover:bg-coral hover:text-white text-coral text-xs font-bold transition-colors shrink-0">
+                Delete Account
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: TEMPLATE PREVIEW MODAL (For Guests & Logged-in Users)        -->
+  <!-- ===================================================================== -->
+  <div id="template-preview-modal" class="hidden fixed inset-0 z-50 bg-navydeep/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-cream rounded-[24px] border border-warmborder shadow-float w-full max-w-lg p-6 sm:p-7 relative screen-fade">
+      <button onclick="closeModal('template-preview-modal')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white border border-warmborder hover:bg-sand flex items-center justify-center text-muted hover:text-navy">✕</button>
+      <div class="mb-4">
+        <span id="preview-modal-cat" class="inline-block px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-sage text-sagetext uppercase tracking-wider">Category</span>
+        <h3 id="preview-modal-title" class="text-xl font-extrabold text-navy mt-1">Template Name</h3>
+      </div>
+      <div id="preview-modal-card-stage" class="flex justify-center py-3"></div>
+      <div class="mt-5 pt-4 border-t border-warmborder flex items-center justify-between gap-3">
+        <button onclick="closeModal('template-preview-modal')" class="px-4 py-2.5 rounded-xl border border-warmborder bg-white text-xs font-semibold text-navy hover:bg-sand transition-colors">
+          Close
+        </button>
+        <button id="preview-modal-action-btn" onclick="usePreviewedTemplate()" class="px-5 py-2.5 rounded-xl bg-coral hover:bg-coralhover text-white text-xs font-semibold shadow-soft transition-colors">
+          Sign in to use template
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: VIEW CONNECTION CARD MODAL                                   -->
+  <!-- ===================================================================== -->
+  <div id="view-connection-modal" class="hidden fixed inset-0 z-50 bg-navydeep/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-cream rounded-[24px] border border-warmborder shadow-float w-full max-w-md p-6 relative screen-fade">
+      <button onclick="closeModal('view-connection-modal')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white border border-warmborder hover:bg-sand flex items-center justify-center text-muted hover:text-navy">✕</button>
+      <div id="view-connection-stage" class="pt-4"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: DOWNLOAD CARD MODAL                                          -->
+  <!-- ===================================================================== -->
+  <div id="download-modal" class="hidden fixed inset-0 z-50 bg-navydeep/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-[22px] border border-warmborder shadow-float w-full max-w-md p-6 sm:p-7 relative screen-fade">
+      <button onclick="closeModal('download-modal')" class="absolute top-4 right-4 w-8 h-8 rounded-full hover:bg-cream flex items-center justify-center text-muted hover:text-navy">✕</button>
+      <h3 class="text-xl font-extrabold text-navy">Download your card</h3>
+      <p class="text-xs text-muted mt-1 mb-5">Choose an export format for your digital business card.</p>
+
+      <div class="space-y-3">
+        <button onclick="triggerSimulatedDownload('PNG Image')" class="w-full flex items-center justify-between p-4 rounded-xl border border-warmborder hover:border-coral hover:bg-cream/60 transition-all text-left">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl bg-coralsoft text-coral font-bold text-xs flex items-center justify-center">PNG</span>
+            <div>
+              <p class="text-sm font-bold text-navy">High-Res PNG Image</p>
+              <p class="text-xs text-muted">Great for email signatures &amp; social profiles</p>
+            </div>
+          </div>
+          <span class="text-coral text-sm font-bold">↓</span>
+        </button>
+
+        <button onclick="triggerSimulatedDownload('vCard (.vcf)')" class="w-full flex items-center justify-between p-4 rounded-xl border border-warmborder hover:border-coral hover:bg-cream/60 transition-all text-left">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl bg-sage text-sagetext font-bold text-xs flex items-center justify-center">VCF</span>
+            <div>
+              <p class="text-sm font-bold text-navy">vCard Contact (.vcf)</p>
+              <p class="text-xs text-muted">Direct import into Apple &amp; Google Contacts</p>
+            </div>
+          </div>
+          <span class="text-coral text-sm font-bold">↓</span>
+        </button>
+
+        <button onclick="triggerSimulatedDownload('Print-Ready PDF')" class="w-full flex items-center justify-between p-4 rounded-xl border border-warmborder hover:border-coral hover:bg-cream/60 transition-all text-left">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl bg-slatebadge text-slatetext font-bold text-xs flex items-center justify-center">PDF</span>
+            <div>
+              <p class="text-sm font-bold text-navy">Print-Ready PDF</p>
+              <p class="text-xs text-muted">Standard business card dimensions with bleed</p>
+            </div>
+          </div>
+          <span class="text-coral text-sm font-bold">↓</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: SHARE CARD MODAL                                             -->
+  <!-- ===================================================================== -->
+  <div id="share-modal" class="hidden fixed inset-0 z-50 bg-navydeep/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-[22px] border border-warmborder shadow-float w-full max-w-md p-6 sm:p-7 relative screen-fade">
+      <button onclick="closeModal('share-modal')" class="absolute top-4 right-4 w-8 h-8 rounded-full hover:bg-cream flex items-center justify-center text-muted hover:text-navy">✕</button>
+      <h3 class="text-xl font-extrabold text-navy">Share your ECard</h3>
+      <p class="text-xs text-muted mt-1 mb-5">Share your unique link or let people scan your QR code.</p>
+
+      <div class="bg-cream border border-warmborder rounded-2xl p-5 flex flex-col items-center justify-center mb-5">
+        <div class="bg-white p-3 rounded-xl shadow-sm border border-warmborder">
+          <svg class="w-28 h-28 text-navy" viewBox="0 0 100 100" fill="currentColor">
+            <rect x="6" y="6" width="26" height="26" rx="4" fill="none" stroke="currentColor" stroke-width="6"/>
+            <rect x="14" y="14" width="10" height="10" rx="2"/>
+            <rect x="68" y="6" width="26" height="26" rx="4" fill="none" stroke="currentColor" stroke-width="6"/>
+            <rect x="76" y="14" width="10" height="10" rx="2"/>
+            <rect x="6" y="68" width="26" height="26" rx="4" fill="none" stroke="currentColor" stroke-width="6"/>
+            <rect x="14" y="76" width="10" height="10" rx="2"/>
+            <rect x="42" y="8" width="8" height="8" rx="1.5" fill="#E26D52"/>
+            <rect x="54" y="8" width="6" height="6" rx="1.5"/>
+            <rect x="42" y="22" width="16" height="6" rx="1.5"/>
+            <rect x="8" y="42" width="10" height="8" rx="1.5"/>
+            <rect x="24" y="42" width="12" height="12" rx="2" fill="#E26D52"/>
+            <rect x="44" y="40" width="14" height="14" rx="2.5"/>
+            <rect x="66" y="42" width="10" height="10" rx="1.5"/>
+            <rect x="82" y="42" width="10" height="16" rx="1.5"/>
+            <rect x="42" y="62" width="8" height="14" rx="1.5"/>
+            <rect x="56" y="62" width="16" height="8" rx="1.5" fill="#E26D52"/>
+            <rect x="56" y="76" width="10" height="16" rx="1.5"/>
+            <rect x="74" y="72" width="18" height="8" rx="1.5"/>
+            <rect x="74" y="86" width="18" height="6" rx="1.5"/>
+          </svg>
+        </div>
+        <span class="text-[11px] font-semibold text-muted mt-2.5">Scan to view &amp; save contact</span>
+      </div>
+
+      <div class="flex items-center gap-2 mb-5">
+        <input id="share-url-input" type="text" readonly value="https://ecard.co/alex-morgan"
+          class="flex-1 bg-cream border border-warmborder rounded-xl px-3.5 py-2.5 text-xs font-semibold text-navy focus:outline-none" />
+        <button onclick="copyShareLink()" class="bg-navy hover:bg-navydeep text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-colors shrink-0">
+          Copy Link
+        </button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2.5">
+        <button onclick="showToast('Opened LinkedIn share dialog')" class="py-2.5 rounded-xl border border-warmborder hover:bg-cream text-xs font-semibold text-navy">LinkedIn</button>
+        <button onclick="showToast('Opened WhatsApp share link')" class="py-2.5 rounded-xl border border-warmborder hover:bg-cream text-xs font-semibold text-navy">WhatsApp</button>
+        <button onclick="showToast('Opened Email share draft')" class="py-2.5 rounded-xl border border-warmborder hover:bg-cream text-xs font-semibold text-navy">Email</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 5: CHANGE PASSWORD MODAL                                        -->
+  <!-- ===================================================================== -->
+  <div id="password-modal" class="hidden fixed inset-0 z-50 bg-navydeep/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-[22px] border border-warmborder shadow-float w-full max-w-sm p-6 relative screen-fade">
+      <button onclick="closeModal('password-modal')" class="absolute top-4 right-4 w-8 h-8 rounded-full hover:bg-cream flex items-center justify-center text-muted">✕</button>
+      <h3 class="text-lg font-extrabold text-navy mb-4">Change Password</h3>
+      <form onsubmit="submitPasswordChange(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-navy mb-1">Current Password</label>
+          <input type="password" required value="••••••••" class="w-full bg-cream/60 border border-warmborder rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-coral" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-navy mb-1">New Password</label>
+          <input type="password" required placeholder="At least 8 characters" class="w-full bg-cream/60 border border-warmborder rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-coral" />
+        </div>
+        <button type="submit" class="w-full bg-navy hover:bg-navydeep text-white text-xs font-semibold py-2.5 rounded-xl transition-colors">
+          Update Password
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 6: DELETE ACCOUNT CONFIRMATION MODAL (No native confirm())      -->
+  <!-- ===================================================================== -->
+  <div id="delete-account-modal" class="hidden fixed inset-0 z-50 bg-navydeep/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-[22px] border border-warmborder shadow-float w-full max-w-sm p-6 relative screen-fade">
+      <h3 class="text-lg font-extrabold text-coral">Delete Account?</h3>
+      <p class="text-xs text-muted mt-1.5 leading-relaxed">
+        This will permanently remove your ECard profile, drafts, and saved connections. This action cannot be undone.
+      </p>
+      <div class="mt-5 flex items-center justify-end gap-2.5">
+        <button onclick="closeModal('delete-account-modal')" class="px-4 py-2 rounded-xl border border-warmborder text-xs font-semibold text-navy hover:bg-cream">Cancel</button>
+        <button onclick="confirmDeleteAccount()" class="px-4 py-2 rounded-xl bg-coral hover:bg-coralhover text-white text-xs font-bold">Yes, Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- INTERACTIVE APPLICATION LOGIC                                         -->
+  <!-- ===================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. STATE & DATA
+    // -----------------------------------------------------------------------
+    const state = {
+      currentScreen: 'home',
+      isLoggedIn: false,
+      authMode: 'login',
+      pendingTemplateId: null,
+      previewingTemplateId: null,
+      directoryFilter: 'All',
+      templateFilter: 'All',
+      myCardsFilter: 'All',
+      profileTab: 'cards',
+      editorTab: 'details',
+      previewFrame: 'desktop',
+      editingCardId: null,
+
+      user: {
+        name: 'Alex Morgan',
+        headline: 'Product Designer · Northstar Labs',
+        bio: 'Designing human-centered digital products, design systems, and memorable brand experiences.',
+        email: 'alex.morgan@studio.co',
+        location: 'San Francisco, USA',
+        handle: 'alex-morgan',
+        publicDirectory: true
+      },
+
+      directory: [
+        { id: 'maya', name: 'Maya Bennett', role: 'Brand Designer · Studio North', category: 'Creative', initials: 'MB', color: '#E26D52', email: 'hello@studionorth.example', website: 'studionorth.example', location: 'Portland, USA', bio: 'Creating thoughtful visual identities for founders and studios.' },
+        { id: 'daniel', name: 'Daniel Rivera', role: 'Business Consultant · Rivera & Co', category: 'Business', initials: 'DR', color: '#3E6B53', email: 'daniel@riveraco.example', website: 'riveraco.example', location: 'Austin, USA', bio: 'Helping growing teams build resilient operational strategies.' },
+        { id: 'aisha', name: 'Aisha Morgan', role: 'Creative Founder · The Form Studio', category: 'Creative', initials: 'AM', color: '#132635', email: 'aisha@theform.example', website: 'theform.example', location: 'New York, USA', bio: 'Art direction, editorial systems, and tactile brand worlds.' },
+        { id: 'noah', name: 'Noah Patel', role: 'Product Developer · Brightside Tech', category: 'Technology', initials: 'NP', color: '#465A75', email: 'noah@brightside.example', website: 'brightside.dev', location: 'Seattle, USA', bio: 'Building fast, accessible web apps and developer tools.' },
+        { id: 'elena', name: 'Elena Brooks', role: 'Small Business Owner · Gather Goods', category: 'Business', initials: 'EB', color: '#D97706', email: 'elena@gathergoods.example', website: 'gathergoods.co', location: 'Denver, USA', bio: 'Curating sustainable everyday homewares and local crafts.' },
+        { id: 'marcus', name: 'Marcus Lee', role: 'Software Engineer · Launch Lab', category: 'Technology', initials: 'ML', color: '#7C4D6B', email: 'marcus@launchlab.example', website: 'launchlab.io', location: 'San Francisco, USA', bio: 'Full-stack architecture, AI workflows, and scalable APIs.' }
+      ],
+
+      connections: ['maya', 'noah'],
+
+      // 5 Distinct Styled Templates matching prompt specs
+      templates: [
+        {
+          id: 'minimal-cream',
+          name: 'Minimal Cream',
+          category: 'Minimal',
+          desc: 'Airy warm cream surface with subtle borders and refined editorial typography.',
+          bg: '#FAF6F1',
+          accent: '#132635',
+          radius: 22,
+          layout: 'minimal'
+        },
+        {
+          id: 'creative-coral',
+          name: 'Creative Coral',
+          category: 'Creative',
+          desc: 'Warm studio header with floating avatar and vibrant coral accents.',
+          bg: '#FFFFFF',
+          accent: '#E26D52',
+          radius: 22,
+          layout: 'studio'
+        },
+        {
+          id: 'executive-navy',
+          name: 'Executive Navy',
+          category: 'Executive',
+          desc: 'Authoritative deep navy canvas with crisp white typography and coral highlights.',
+          bg: '#132635',
+          accent: '#E26D52',
+          radius: 18,
+          layout: 'executive'
+        },
+        {
+          id: 'tech-dark',
+          name: 'Tech Dark',
+          category: 'Tech',
+          desc: 'Sleek dark slate/navy card engineered for builders, devs, and founders.',
+          bg: '#132635',
+          accent: '#4F7A65',
+          radius: 16,
+          layout: 'minimal'
+        },
+        {
+          id: 'modern-split',
+          name: 'Modern Split',
+          category: 'Tech',
+          desc: 'Two-column structured card separating brand identity from contact details.',
+          bg: '#FFFFFF',
+          accent: '#132635',
+          radius: 16,
+          layout: 'split'
+        }
+      ],
+
+      myCards: [
+        {
+          id: 'card-1',
+          title: 'Primary Consulting Card',
+          status: 'Published',
+          updatedAt: 'Edited 2 hours ago',
+          templateId: 'creative-coral',
+          layout: 'studio',
+          name: 'Alex Morgan',
+          role: 'Product Designer',
+          company: 'Northstar Labs',
+          bio: 'Crafting intuitive digital products & brand systems.',
+          location: 'San Francisco, USA',
+          avatarColor: '#E26D52',
+          photoUrl: '',
+          email: 'alex.morgan@studio.co',
+          phone: '+1 (555) 412-8901',
+          website: 'alexmorgan.design',
+          linkedin: 'linkedin.com/in/alexmorgan',
+          portfolio: '@alexmorgan.design',
+          ctaText: 'Connect with me',
+          accent: '#E26D52',
+          bg: '#FFFFFF',
+          radius: 20
+        },
+        {
+          id: 'card-2',
+          title: 'Conference Speaker Draft',
+          status: 'Draft',
+          updatedAt: 'Edited yesterday',
+          templateId: 'executive-navy',
+          layout: 'executive',
+          name: 'Alex Morgan',
+          role: 'Design Systems Lead',
+          company: 'DesignConf 2026',
+          bio: 'Speaking on scalable design tokens & human-first UX.',
+          location: 'New York, USA',
+          avatarColor: '#132635',
+          photoUrl: '',
+          email: 'alex@designconf.io',
+          phone: '+1 (555) 902-3314',
+          website: 'alexmorgan.design/talks',
+          linkedin: 'linkedin.com/in/alexmorgan',
+          portfolio: '@alexmorgan',
+          ctaText: 'Book a call',
+          accent: '#E26D52',
+          bg: '#132635',
+          radius: 18
+        }
+      ],
+
+      editor: {
+        title: 'My New ECard',
+        templateId: 'creative-coral',
+        layout: 'studio',
+        name: 'Alex Morgan',
+        role: 'Product Designer',
+        company: 'Northstar Labs',
+        bio: 'Crafting intuitive digital products & brand systems.',
+        location: 'San Francisco, USA',
+        avatarColor: '#E26D52',
+        photoUrl: '',
+        email: 'alex.morgan@studio.co',
+        phone: '+1 (555) 412-8901',
+        website: 'alexmorgan.design',
+        linkedin: 'linkedin.com/in/alexmorgan',
+        portfolio: '@alexmorgan.design',
+        ctaText: 'Connect with me',
+        accent: '#E26D52',
+        bg: '#FFFFFF',
+        radius: 20
+      }
+    };
+
+    const accentPalette = [
+      { name: 'Coral', hex: '#E26D52' },
+      { name: 'Navy', hex: '#132635' },
+      { name: 'Sage', hex: '#4F7A65' },
+      { name: 'Slate', hex: '#475569' },
+      { name: 'Plum', hex: '#7C4D6B' }
+    ];
+
+    const avatarPresets = ['#E26D52', '#132635', '#4F7A65', '#475569', '#7C4D6B'];
+
+    // -----------------------------------------------------------------------
+    // 2. NAVIGATION & HEADER ADAPTATION
+    // -----------------------------------------------------------------------
+    function navigateTo(screen) {
+      state.currentScreen = screen;
+      document.getElementById('profile-dropdown-menu').classList.add('hidden');
+
+      // Show active screen
+      document.querySelectorAll('.screen-section').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById(`screen-${screen}`);
+      if (target) target.classList.remove('hidden');
+
+      // Update Top Wireframe Flow Bar active state
+      document.querySelectorAll('.wf-tab').forEach(btn => {
+        if (btn.dataset.wf === screen) {
+          btn.className = 'wf-tab px-2.5 py-1 rounded-md text-xs font-semibold whitespace-nowrap transition-colors bg-coral text-white shadow-sm';
+        } else {
+          btn.className = 'wf-tab px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors text-white/70 hover:text-white hover:bg-white/10';
+        }
+      });
+
+      // Auto-login if jumping directly to Profile via flow bar
+      if (screen === 'profile' && !state.isLoggedIn) {
+        state.isLoggedIn = true;
+        showToast('Switched to Logged In to preview My Profile');
+      }
+
+      updateHeaderAndAuthUI();
+
+      // Screen-specific renders
+      if (screen === 'templates') renderTemplates();
+      if (screen === 'editor') syncEditorInputsAndPreview();
+      if (screen === 'profile') renderProfileHub();
+      if (screen === 'auth') renderAuthScreen();
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function scrollToHomeSection(sectionId) {
+      if (state.currentScreen !== 'home') {
+        navigateTo('home');
+        setTimeout(() => {
+          const el = document.getElementById(sectionId);
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
+        }, 80);
+      } else {
+        const el = document.getElementById(sectionId);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    function updateHeaderAndAuthUI() {
+      const centerNav = document.getElementById('header-center-nav');
+      const authBack = document.getElementById('header-auth-back');
+      const guestActions = document.getElementById('header-guest-actions');
+      const userActions = document.getElementById('header-user-actions');
+
+      const badge = document.getElementById('wf-auth-badge');
+      const dot = document.getElementById('wf-auth-dot');
+      const label = document.getElementById('wf-auth-label');
+      const initials = getInitials(state.user.name);
+
+      // Update Wireframe Flow Bar Auth Badge
+      if (state.isLoggedIn) {
+        badge.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border border-emerald-400/30 bg-emerald-500/15 text-emerald-200 transition-all cursor-pointer';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+        label.textContent = `Logged In: ${state.user.name.split(' ')[0]}`;
+      } else {
+        badge.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border border-white/20 bg-white/10 text-white/80 transition-all cursor-pointer';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+        label.textContent = 'Guest View';
+      }
+
+      // SPECIAL HEADER RULE FOR AUTH SCREEN: Hide Log in & center nav; show '← Back to home'
+      if (state.currentScreen === 'auth') {
+        centerNav.classList.add('hidden');
+        centerNav.classList.remove('md:flex');
+        guestActions.classList.add('hidden');
+        userActions.classList.add('hidden');
+        authBack.classList.remove('hidden');
+      } else {
+        centerNav.classList.add('md:flex');
+        authBack.classList.add('hidden');
+        if (state.isLoggedIn) {
+          guestActions.classList.add('hidden');
+          userActions.classList.remove('hidden');
+        } else {
+          guestActions.classList.remove('hidden');
+          userActions.classList.add('hidden');
+        }
+      }
+
+      // Sync user info
+      document.getElementById('header-user-avatar').textContent = initials;
+      document.getElementById('dropdown-user-name').textContent = state.user.name;
+      document.getElementById('dropdown-user-email').textContent = state.user.email;
+      document.getElementById('dropdown-card-count').textContent = state.myCards.length;
+      document.getElementById('dropdown-conn-count').textContent = state.connections.length;
+
+      document.getElementById('sidebar-avatar').textContent = initials;
+      document.getElementById('sidebar-name').textContent = state.user.name;
+      document.getElementById('sidebar-headline').textContent = state.user.headline;
+      document.getElementById('sidebar-card-count').textContent = state.myCards.length;
+      document.getElementById('sidebar-conn-count').textContent = state.connections.length;
+      document.getElementById('edit-profile-avatar').textContent = initials;
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. AUTHENTICATION FLOW
+    // -----------------------------------------------------------------------
+    function handleCreateCardAction() {
+      // Users can browse templates in preview mode or directly create if logged in
+      navigateTo('templates');
+    }
+
+    function openAuthScreen(mode = 'login') {
+      state.authMode = mode;
+      navigateTo('auth');
+    }
+
+    function switchAuthMode(mode) {
+      state.authMode = mode;
+      renderAuthScreen();
+    }
+
+    function renderAuthScreen() {
+      const isSignup = state.authMode === 'signup';
+      document.getElementById('auth-screen-title').textContent = isSignup ? 'Create your account' : 'Welcome back';
+      document.getElementById('auth-screen-subtitle').textContent = isSignup
+        ? 'Sign up to customize templates and share your digital card.'
+        : 'Log in to manage your cards, drafts, and connections.';
+      document.getElementById('auth-screen-name-wrap').classList.toggle('hidden', !isSignup);
+      document.getElementById('auth-screen-submit').textContent = isSignup ? 'Create account' : 'Log in';
+
+      document.getElementById('auth-tab-login').className = !isSignup
+        ? 'py-2 text-xs font-bold rounded-lg bg-white text-navy shadow-sm transition-all'
+        : 'py-2 text-xs font-semibold rounded-lg text-muted hover:text-navy transition-all';
+      document.getElementById('auth-tab-signup').className = isSignup
+        ? 'py-2 text-xs font-bold rounded-lg bg-white text-navy shadow-sm transition-all'
+        : 'py-2 text-xs font-semibold rounded-lg text-muted hover:text-navy transition-all';
+
+      // Show pending template notice if user clicked a locked template
+      const notice = document.getElementById('auth-pending-notice');
+      if (state.pendingTemplateId) {
+        const tplName = state.pendingTemplateId === 'custom'
+          ? 'Custom Blank Canvas'
+          : (state.templates.find(t => t.id === state.pendingTemplateId)?.name || 'selected template');
+        document.getElementById('auth-pending-text').textContent = `Sign in to start customizing "${tplName}".`;
+        notice.classList.remove('hidden');
+      } else {
+        notice.classList.add('hidden');
+      }
+    }
+
+    function submitAuthForm(e) {
+      e.preventDefault();
+      if (state.authMode === 'signup') {
+        const nameVal = document.getElementById('auth-screen-name').value.trim();
+        if (nameVal) state.user.name = nameVal;
+      }
+      const emailVal = document.getElementById('auth-screen-email').value.trim();
+      if (emailVal) state.user.email = emailVal;
+      completeLogin();
+    }
+
+    function completeLogin() {
+      state.isLoggedIn = true;
+      updateHeaderAndAuthUI();
+      showToast(`Welcome, ${state.user.name}!`);
+
+      if (state.pendingTemplateId) {
+        const chosen = state.pendingTemplateId;
+        state.pendingTemplateId = null;
+        loadTemplateIntoEditor(chosen);
+      } else {
+        navigateTo('templates');
+      }
+    }
+
+    function logoutUser() {
+      state.isLoggedIn = false;
+      state.pendingTemplateId = null;
+      document.getElementById('profile-dropdown-menu').classList.add('hidden');
+      updateHeaderAndAuthUI();
+      showToast('You have been logged out.');
+      navigateTo('home');
+    }
+
+    function toggleQuickAuthState() {
+      state.isLoggedIn = !state.isLoggedIn;
+      updateHeaderAndAuthUI();
+      if (state.currentScreen === 'templates') renderTemplates();
+      if (state.currentScreen === 'home') renderDirectory();
+      if (!state.isLoggedIn && state.currentScreen === 'profile') navigateTo('home');
+      showToast(state.isLoggedIn ? `Switched to Logged In (${state.user.name})` : 'Switched to Guest View');
+    }
+
+    function toggleProfileDropdown() {
+      document.getElementById('profile-dropdown-menu').classList.toggle('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('profile-dropdown-menu');
+      const btn = document.getElementById('profile-dropdown-btn');
+      if (menu && btn && !menu.contains(e.target) && !btn.contains(e.target)) {
+        menu.classList.add('hidden');
+      }
+    });
+
+    function getInitials(name) {
+      return (name || 'AM').split(' ').filter(Boolean).map(n => n[0].toUpperCase()).slice(0, 2).join('') || 'AM';
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. HOMEPAGE DIRECTORY
+    // -----------------------------------------------------------------------
+    function setDirectoryFilter(cat) {
+      state.directoryFilter = cat;
+      renderDirectory();
+    }
+
+    function connectDirectoryPerson(personId) {
+      const person = state.directory.find(p => p.id === personId);
+      if (!person) return;
+
+      if (!state.isLoggedIn) {
+        showToast('Please log in to connect and save profiles.');
+        openAuthScreen('login');
+        return;
+      }
+
+      const idx = state.connections.indexOf(personId);
+      if (idx === -1) {
+        state.connections.push(personId);
+        showToast(`Connected with ${person.name}!`);
+      } else {
+        state.connections.splice(idx, 1);
+        showToast(`Removed ${person.name} from connections.`);
+      }
+      updateHeaderAndAuthUI();
+      renderDirectory();
+      if (state.currentScreen === 'profile') renderSavedConnections();
+    }
+
+    function renderDirectory() {
+      const searchVal = (document.getElementById('directory-search')?.value || '').toLowerCase();
+
+      document.querySelectorAll('.dir-filter-btn').forEach(btn => {
+        btn.className = btn.dataset.dirCat === state.directoryFilter
+          ? 'dir-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-navy text-white shadow-sm transition-all'
+          : 'dir-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-warmborder text-muted hover:text-navy transition-all';
+      });
+
+      const filtered = state.directory.filter(p => {
+        const matchesCat = state.directoryFilter === 'All' || p.category === state.directoryFilter;
+        const matchesSearch = p.name.toLowerCase().includes(searchVal) || p.role.toLowerCase().includes(searchVal);
+        return matchesCat && matchesSearch;
+      });
+
+      const grid = document.getElementById('directory-grid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-10 text-sm text-muted">No profiles match "${searchVal}".</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const isConnected = state.isLoggedIn && state.connections.includes(p.id);
+        return `
+          <div class="bg-white rounded-[16px] border border-warmborder p-4 flex items-center justify-between gap-3 hover:shadow-card transition-all">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-12 h-12 rounded-xl text-white font-bold text-sm flex items-center justify-center shrink-0 shadow-sm" style="background-color: ${p.color}">
+                ${p.initials}
+              </div>
+              <div class="min-w-0">
+                <h4 class="text-sm font-bold text-navy truncate">${p.name}</h4>
+                <p class="text-xs text-muted truncate">${p.role}</p>
+                <span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-semibold bg-sage text-sagetext">${p.category}</span>
+              </div>
+            </div>
+            <button onclick="connectDirectoryPerson('${p.id}')"
+              class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                isConnected
+                  ? 'bg-sage text-sagetext border border-sagetext/20'
+                  : 'bg-cream hover:bg-navy hover:text-white text-navy border border-warmborder'
+              }">
+              ${isConnected ? 'Connected ✓' : 'Connect'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. TEMPLATE GALLERY (Stacked Filters + Guest Preview Gate)
+    // -----------------------------------------------------------------------
+    function setTemplateFilter(cat) {
+      state.templateFilter = cat;
+      renderTemplates();
+    }
+
+    function handleTemplateSelect(templateId) {
+      if (!state.isLoggedIn) {
+        state.pendingTemplateId = templateId;
+        openAuthScreen('signup');
+        return;
+      }
+      loadTemplateIntoEditor(templateId);
+    }
+
+    function loadTemplateIntoEditor(templateId) {
+      state.editingCardId = null;
+      if (templateId === 'custom') {
+        state.editor = {
+          title: 'Custom Business Card',
+          templateId: 'custom',
+          layout: 'minimal',
+          name: state.user.name,
+          role: 'Your Job Title',
+          company: 'Your Company',
+          bio: 'Write a short, memorable introduction about what you do.',
+          location: state.user.location,
+          avatarColor: '#E26D52',
+          photoUrl: '',
+          email: state.user.email,
+          phone: '+1 (555) 234-5678',
+          website: 'yourwebsite.com',
+          linkedin: 'linkedin.com/in/yourname',
+          portfolio: '@yourhandle',
+          ctaText: 'Connect with me',
+          accent: '#E26D52',
+          bg: '#FFFFFF',
+          radius: 18
+        };
+      } else {
+        const tpl = state.templates.find(t => t.id === templateId) || state.templates[0];
+        state.editor = {
+          title: `${tpl.name} Card`,
+          templateId: tpl.id,
+          layout: tpl.layout,
+          name: state.user.name,
+          role: state.user.headline.split('·')[0].trim() || 'Product Designer',
+          company: state.user.headline.split('·')[1]?.trim() || 'Northstar Labs',
+          bio: state.user.bio,
+          location: state.user.location,
+          avatarColor: tpl.accent,
+          photoUrl: '',
+          email: state.user.email,
+          phone: '+1 (555) 412-8901',
+          website: 'alexmorgan.design',
+          linkedin: 'linkedin.com/in/alexmorgan',
+          portfolio: '@alexmorgan.design',
+          ctaText: 'Connect with me',
+          accent: tpl.accent,
+          bg: tpl.bg,
+          radius: tpl.radius
+        };
+      }
+      navigateTo('editor');
+    }
+
+    function openTemplatePreviewModal(templateId) {
+      const tpl = state.templates.find(t => t.id === templateId);
+      if (!tpl) return;
+      state.previewingTemplateId = templateId;
+
+      document.getElementById('preview-modal-cat').textContent = tpl.category;
+      document.getElementById('preview-modal-title').textContent = tpl.name;
+      document.getElementById('preview-modal-action-btn').textContent = state.isLoggedIn
+        ? 'Use this template →'
+        : 'Sign in to use template →';
+
+      const sampleCard = {
+        layout: tpl.layout,
+        name: 'Maya Bennett',
+        role: 'Brand Designer',
+        company: 'Studio North',
+        bio: 'Creating thoughtful visual identities and digital experiences.',
+        location: 'San Francisco, USA',
+        avatarColor: tpl.accent,
+        photoUrl: '',
+        email: 'maya@studionorth.co',
+        phone: '+1 (555) 234-5678',
+        website: 'studionorth.co',
+        linkedin: 'linkedin.com/in/mayabennett',
+        portfolio: '@studionorth',
+        ctaText: 'Connect with Maya',
+        accent: tpl.accent,
+        bg: tpl.bg,
+        radius: tpl.radius
+      };
+
+      document.getElementById('preview-modal-card-stage').innerHTML = buildCardMarkup(sampleCard, false);
+      openModal('template-preview-modal');
+    }
+
+    function usePreviewedTemplate() {
+      const tplId = state.previewingTemplateId;
+      closeModal('template-preview-modal');
+      if (tplId) handleTemplateSelect(tplId);
+    }
+
+    function renderMiniTemplatePreview(tpl) {
+      const isDark = tpl.bg === '#132635';
+      const textMain = isDark ? 'text-white' : 'text-navy';
+      const textSub = isDark ? 'text-white/65' : 'text-muted';
+
+      if (tpl.layout === 'studio') {
+        return `
+          <div class="w-full h-40 rounded-xl border border-warmborder overflow-hidden shadow-sm flex flex-col" style="background:${tpl.bg}">
+            <div class="h-12 bg-gradient-to-r from-[#DDECE4] to-[#F4EFE9]"></div>
+            <div class="px-4 -mt-5">
+              <div class="w-9 h-9 rounded-full border-2 border-white flex items-center justify-center text-[10px] font-bold text-white" style="background:${tpl.accent}">AM</div>
+              <div class="mt-2 font-bold text-xs ${textMain}">Alex Morgan</div>
+              <div class="text-[10px] ${textSub}">Brand Designer · Studio</div>
+              <div class="mt-3 h-5 rounded-md bg-navy text-white text-[9px] font-semibold flex items-center justify-center">Connect ↗</div>
+            </div>
+          </div>`;
+      }
+      if (tpl.layout === 'executive') {
+        return `
+          <div class="w-full h-40 rounded-xl p-4 flex flex-col justify-between shadow-sm" style="background:${tpl.bg}">
+            <div class="flex items-center justify-between">
+              <div class="w-8 h-8 rounded-lg flex items-center justify-center text-[10px] font-bold text-white" style="background:${tpl.accent}">AM</div>
+              <span class="text-[9px] uppercase tracking-widest text-white/50 font-semibold">Executive</span>
+            </div>
+            <div>
+              <div class="font-bold text-sm text-white">Alex Morgan</div>
+              <div class="text-[10px] text-white/70">Managing Director · Northstar</div>
+              <div class="mt-2.5 flex gap-1.5">
+                <span class="h-1.5 w-10 rounded-full" style="background:${tpl.accent}"></span>
+                <span class="h-1.5 w-5 rounded-full bg-white/25"></span>
+              </div>
+            </div>
+          </div>`;
+      }
+      if (tpl.layout === 'split') {
+        return `
+          <div class="w-full h-40 rounded-xl border border-warmborder overflow-hidden grid grid-cols-12 shadow-sm" style="background:${tpl.bg}">
+            <div class="col-span-4 bg-navy p-3 flex flex-col justify-between">
+              <div class="w-7 h-7 rounded-full bg-coral text-white text-[9px] font-bold flex items-center justify-center">AM</div>
+              <div class="space-y-1">
+                <div class="h-1 w-full bg-white/30 rounded"></div>
+                <div class="h-1 w-2/3 bg-white/20 rounded"></div>
+              </div>
+            </div>
+            <div class="col-span-8 p-3.5 flex flex-col justify-center">
+              <div class="font-bold text-xs text-navy">Alex Morgan</div>
+              <div class="text-[10px] text-muted">Software Engineer</div>
+              <div class="mt-3 space-y-1.5">
+                <div class="h-2 w-5/6 bg-warmborder rounded"></div>
+                <div class="h-2 w-2/3 bg-warmborder/70 rounded"></div>
+              </div>
+            </div>
+          </div>`;
+      }
+      return `
+        <div class="w-full h-40 rounded-xl border border-warmborder p-4 flex flex-col justify-between shadow-sm relative overflow-hidden" style="background:${tpl.bg}">
+          <div class="absolute top-0 left-0 right-0 h-1.5" style="background:${tpl.accent}"></div>
+          <div class="flex items-center gap-2.5 pt-1">
+            <div class="w-8 h-8 rounded-full text-white text-[10px] font-bold flex items-center justify-center" style="background:${tpl.accent}">AM</div>
+            <div>
+              <div class="font-bold text-xs ${textMain}">Alex Morgan</div>
+              <div class="text-[10px] ${textSub}">${tpl.category} Profile</div>
+            </div>
+          </div>
+          <div class="space-y-1.5">
+            <div class="h-1.5 w-3/4 ${isDark ? 'bg-white/20' : 'bg-warmborder'} rounded"></div>
+            <div class="h-1.5 w-1/2 ${isDark ? 'bg-white/10' : 'bg-warmborder/70'} rounded"></div>
+          </div>
+          <div class="flex justify-between items-center pt-2 border-t ${isDark ? 'border-white/15 text-white/80' : 'border-warmborder/70 text-navy'} text-[9px] font-semibold">
+            <span>ecard.co/alex</span>
+            <span>↗</span>
+          </div>
+        </div>`;
+    }
+
+    function renderTemplates() {
+      // Show/hide guest preview banner
+      document.getElementById('guest-preview-banner').classList.toggle('hidden', state.isLoggedIn);
+
+      // Update filter pills
+      document.querySelectorAll('.tpl-filter-btn').forEach(btn => {
+        btn.className = btn.dataset.tplCat === state.templateFilter
+          ? 'tpl-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-navy text-white shadow-sm transition-all'
+          : 'tpl-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-warmborder text-muted hover:text-navy transition-all';
+      });
+
+      const filtered = state.templates.filter(t => state.templateFilter === 'All' || t.category === state.templateFilter);
+      const grid = document.getElementById('template-grid');
+
+      const customCardHtml = `
+        <div onclick="handleTemplateSelect('custom')"
+          class="group cursor-pointer rounded-[20px] border-2 border-dashed border-coral/70 bg-coralsoft/35 hover:bg-coralsoft/70 p-6 flex flex-col items-center justify-center text-center min-h-[300px] transition-all">
+          <div class="w-14 h-14 rounded-2xl bg-coral text-white flex items-center justify-center text-2xl font-bold shadow-soft group-hover:scale-105 transition-transform mb-4">
+            +
+          </div>
+          <h3 class="text-lg font-extrabold text-navy">Customize Your Own</h3>
+          <p class="text-xs text-muted mt-1.5 max-w-xs leading-relaxed">
+            Start from scratch and customize every detail, color, and layout.
+          </p>
+          <span class="mt-5 inline-flex items-center gap-1.5 text-xs font-bold text-coral">
+            ${state.isLoggedIn ? 'Start from blank canvas →' : '🔒 Sign in to customize →'}
+          </span>
+        </div>
+      `;
+
+      const templatesHtml = filtered.map(tpl => `
+        <div class="bg-white rounded-[20px] border border-warmborder p-5 flex flex-col justify-between hover:shadow-card transition-all">
+          <div>
+            ${renderMiniTemplatePreview(tpl)}
+            <div class="mt-4 flex items-center justify-between">
+              <h3 class="text-base font-bold text-navy">${tpl.name}</h3>
+              <span class="px-2.5 py-0.5 rounded-md text-[10px] font-semibold bg-sand text-muted">${tpl.category}</span>
+            </div>
+            <p class="text-xs text-muted mt-1 leading-relaxed">${tpl.desc}</p>
+          </div>
+
+          <div class="mt-5 grid grid-cols-2 gap-2">
+            <button onclick="openTemplatePreviewModal('${tpl.id}')"
+              class="py-2.5 rounded-xl border border-warmborder bg-cream hover:bg-sand text-navy text-xs font-semibold transition-colors">
+              Preview
+            </button>
+            ${state.isLoggedIn ? `
+              <button onclick="handleTemplateSelect('${tpl.id}')"
+                class="py-2.5 rounded-xl bg-navy hover:bg-coral text-white text-xs font-semibold transition-colors">
+                Use template
+              </button>
+            ` : `
+              <button onclick="handleTemplateSelect('${tpl.id}')"
+                class="py-2.5 rounded-xl bg-sand hover:bg-navy hover:text-white text-navy border border-warmborder text-xs font-semibold transition-colors flex items-center justify-center gap-1">
+                <span>🔒</span> Sign in to use
+              </button>
+            `}
+          </div>
+        </div>
+      `).join('');
+
+      grid.innerHTML = customCardHtml + templatesHtml;
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. CARD EDITOR (3 Tabs + Live Preview)
+    // -----------------------------------------------------------------------
+    function switchEditorTab(tab) {
+      state.editorTab = tab;
+      ['details', 'contact', 'design'].forEach(t => {
+        document.getElementById(`ed-panel-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`ed-tab-${t}`).className = t === tab
+          ? 'py-2 rounded-xl text-xs font-bold bg-white text-navy shadow-sm transition-all'
+          : 'py-2 rounded-xl text-xs font-semibold text-muted hover:text-navy transition-all';
+      });
+    }
+
+    function setPreviewFrame(mode) {
+      state.previewFrame = mode;
+      document.getElementById('frame-btn-desktop').className = mode === 'desktop'
+        ? 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-navy text-white transition-all flex items-center gap-1.5'
+        : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-muted hover:text-navy transition-all flex items-center gap-1.5';
+      document.getElementById('frame-btn-mobile').className = mode === 'mobile'
+        ? 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-navy text-white transition-all flex items-center gap-1.5'
+        : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-muted hover:text-navy transition-all flex items-center gap-1.5';
+      renderEditorPreview();
+    }
+
+    function setCtaPreset(text) {
+      document.getElementById('ed-cta').value = text;
+      updateEditorField('ctaText', text);
+    }
+
+    function updateEditorField(field, value) {
+      state.editor[field] = value;
+      if (field === 'radius') {
+        document.getElementById('ed-radius-val').textContent = `${value}px`;
+      }
+      renderDesignControls();
+      renderEditorPreview();
+    }
+
+    function syncEditorInputsAndPreview() {
+      const ed = state.editor;
+      document.getElementById('editor-card-title').value = ed.title;
+      document.getElementById('ed-name').value = ed.name;
+      document.getElementById('ed-role').value = ed.role;
+      document.getElementById('ed-company').value = ed.company;
+      document.getElementById('ed-bio').value = ed.bio;
+      document.getElementById('ed-location').value = ed.location || '';
+      document.getElementById('ed-photo-url').value = ed.photoUrl || '';
+      document.getElementById('ed-email').value = ed.email;
+      document.getElementById('ed-phone').value = ed.phone || '';
+      document.getElementById('ed-website').value = ed.website;
+      document.getElementById('ed-linkedin').value = ed.linkedin;
+      document.getElementById('ed-portfolio').value = ed.portfolio;
+      document.getElementById('ed-cta').value = ed.ctaText || 'Connect with me';
+      document.getElementById('ed-radius').value = ed.radius;
+      document.getElementById('ed-radius-val').textContent = `${ed.radius}px`;
+
+      switchEditorTab(state.editorTab);
+      setPreviewFrame(state.previewFrame);
+      renderDesignControls();
+      renderEditorPreview();
+    }
+
+    function renderDesignControls() {
+      // Avatar Presets
+      document.getElementById('ed-avatar-presets').innerHTML = avatarPresets.map(hex => `
+        <button type="button" onclick="updateEditorField('avatarColor', '${hex}')"
+          class="w-8 h-8 rounded-full text-white text-[10px] font-bold flex items-center justify-center transition-transform ${
+            state.editor.avatarColor === hex ? 'ring-2 ring-offset-2 ring-navy scale-110' : 'hover:scale-105'
+          }" style="background-color:${hex}">
+          ${getInitials(state.editor.name)}
+        </button>
+      `).join('');
+
+      // Template Style Switcher
+      const layouts = [
+        { id: 'studio', label: 'Creative Coral' },
+        { id: 'executive', label: 'Executive Navy' },
+        { id: 'minimal', label: 'Minimal Bar' },
+        { id: 'split', label: 'Modern Split' }
+      ];
+      document.getElementById('ed-template-switcher').innerHTML = layouts.map(l => `
+        <button type="button" onclick="updateEditorField('layout', '${l.id}')"
+          class="py-2 px-3 rounded-xl border text-xs font-semibold transition-all ${
+            state.editor.layout === l.id
+              ? 'border-coral bg-coralsoft/60 text-navy'
+              : 'border-warmborder bg-cream/40 text-muted hover:text-navy'
+          }">
+          ${l.label}
+        </button>
+      `).join('');
+
+      // Accent Swatches
+      document.getElementById('ed-accent-swatches').innerHTML = accentPalette.map(c => `
+        <button type="button" onclick="updateEditorField('accent', '${c.hex}')" title="${c.name}"
+          class="w-8 h-8 rounded-full transition-transform ${state.editor.accent === c.hex ? 'ring-2 ring-offset-2 ring-navy scale-110' : 'hover:scale-105'}"
+          style="background-color: ${c.hex}">
+        </button>
+      `).join('');
+
+      ['#FFFFFF', '#FAF6F1', '#132635'].forEach((hex, idx) => {
+        const ids = ['bg-btn-white', 'bg-btn-cream', 'bg-btn-navy'];
+        const btn = document.getElementById(ids[idx]);
+        if (btn) btn.style.boxShadow = state.editor.bg === hex ? '0 0 0 2px #E26D52' : 'none';
+      });
+    }
+
+    function buildCardMarkup(card, isMobile) {
+      const isDark = card.bg === '#132635';
+      const textMain = isDark ? '#FFFFFF' : '#132635';
+      const textMuted = isDark ? 'rgba(255,255,255,0.72)' : '#5A6772';
+      const dividerColor = isDark ? 'rgba(255,255,255,0.14)' : '#E8E1D9';
+      const initials = getInitials(card.name);
+      const avatarBg = card.avatarColor || card.accent;
+      const cardWidth = isMobile ? 'max-w-[305px]' : 'max-w-[430px]';
+
+      const avatarInner = card.photoUrl
+        ? `<img src="${card.photoUrl}" alt="${card.name}" onerror="this.style.display='none'" class="w-full h-full object-cover" />`
+        : initials;
+
+      if (card.layout === 'split' && !isMobile) {
+        return `
+          <div class="w-full ${cardWidth} shadow-float overflow-hidden border transition-all grid grid-cols-12"
+            style="background:${card.bg}; border-color:${dividerColor}; border-radius:${card.radius}px;">
+            <div class="col-span-4 p-6 flex flex-col justify-between text-white" style="background:${card.accent}">
+              <div class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-lg font-extrabold overflow-hidden">
+                ${avatarInner}
+              </div>
+              <div class="space-y-1">
+                ${card.location ? `<div class="text-[10px] opacity-85">📍 ${card.location}</div>` : ''}
+                <div class="text-[10px] opacity-75 font-medium">ecard.co/${state.user.handle}</div>
+              </div>
+            </div>
+            <div class="col-span-8 p-6 space-y-3.5">
+              <div>
+                <h3 class="text-xl font-extrabold" style="color:${textMain}">${card.name || 'Your Name'}</h3>
+                <p class="text-xs font-medium mt-0.5" style="color:${textMuted}">${card.role}${card.company ? ' · ' + card.company : ''}</p>
+              </div>
+              <p class="text-xs leading-relaxed" style="color:${textMuted}">${card.bio}</p>
+              <div class="space-y-1.5 pt-3 border-t text-xs" style="border-color:${dividerColor}; color:${textMain}">
+                ${card.email ? `<div class="truncate">✉ ${card.email}</div>` : ''}
+                ${card.phone ? `<div class="truncate">☎ ${card.phone}</div>` : ''}
+                ${card.website ? `<div class="truncate">🌐 ${card.website}</div>` : ''}
+                ${card.linkedin ? `<div class="truncate">in ${card.linkedin}</div>` : ''}
+              </div>
+              <button onclick="openShareModal()" class="w-full py-2.5 rounded-xl text-xs font-bold text-white" style="background:${card.accent}">
+                ${card.ctaText || 'Connect with me'} ↗
+              </button>
+            </div>
+          </div>`;
+      }
+
+      const headerBar = card.layout === 'studio'
+        ? `<div class="h-24" style="background: linear-gradient(135deg, ${card.accent}33, ${card.accent}10);"></div>`
+        : card.layout === 'minimal'
+        ? `<div class="h-2.5" style="background:${card.accent};"></div>`
+        : '';
+
+      const avatarMargin = card.layout === 'studio' ? '-mt-10' : 'mt-1';
+
+      return `
+        <div class="w-full ${cardWidth} shadow-float overflow-hidden border transition-all"
+          style="background:${card.bg}; border-color:${dividerColor}; border-radius:${card.radius}px;">
+          ${headerBar}
+          <div class="p-6 sm:p-7">
+            <div class="${avatarMargin} flex items-center justify-between">
+              <div class="w-16 h-16 rounded-full border-4 flex items-center justify-center text-lg font-extrabold text-white shadow-md overflow-hidden"
+                style="background:${avatarBg}; border-color:${card.bg};">
+                ${avatarInner}
+              </div>
+              ${card.location ? `<span class="text-[10px] font-semibold px-2.5 py-1 rounded-full" style="background:${card.accent}1A; color:${isDark ? '#FFFFFF' : card.accent};">📍 ${card.location}</span>` : ''}
+            </div>
+
+            <div class="mt-4">
+              <h3 class="text-2xl font-extrabold tracking-tight" style="color:${textMain}">${card.name || 'Your Name'}</h3>
+              <p class="text-xs font-semibold mt-1" style="color:${textMuted}">${card.role}${card.company ? ' · ' + card.company : ''}</p>
+              <p class="text-xs leading-relaxed mt-3" style="color:${textMuted}">${card.bio}</p>
+            </div>
+
+            <div class="mt-5 pt-4 border-t space-y-2 text-xs" style="border-color:${dividerColor}; color:${textMain}">
+              ${card.email ? `<div class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-lg flex items-center justify-center text-[11px]" style="background:${card.accent}20; color:${isDark ? '#fff' : card.accent}">✉</span><span class="truncate">${card.email}</span></div>` : ''}
+              ${card.phone ? `<div class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-lg flex items-center justify-center text-[11px]" style="background:${card.accent}20; color:${isDark ? '#fff' : card.accent}">☎</span><span class="truncate">${card.phone}</span></div>` : ''}
+              ${card.website ? `<div class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-lg flex items-center justify-center text-[11px]" style="background:${card.accent}20; color:${isDark ? '#fff' : card.accent}">↗</span><span class="truncate">${card.website}</span></div>` : ''}
+              ${card.linkedin ? `<div class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-bold" style="background:${card.accent}20; color:${isDark ? '#fff' : card.accent}">in</span><span class="truncate">${card.linkedin}</span></div>` : ''}
+              ${card.portfolio ? `<div class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-lg flex items-center justify-center text-[11px]" style="background:${card.accent}20; color:${isDark ? '#fff' : card.accent}">✦</span><span class="truncate">${card.portfolio}</span></div>` : ''}
+            </div>
+
+            <button onclick="openShareModal()" class="mt-5 w-full py-3 rounded-xl text-xs font-bold text-white shadow-sm transition-opacity hover:opacity-95"
+              style="background:${card.accent};">
+              ${card.ctaText || 'Connect with me'} ↗
+            </button>
+          </div>
+        </div>`;
+    }
+
+    function renderEditorPreview() {
+      const isMobile = state.previewFrame === 'mobile';
+      const cardHtml = buildCardMarkup(state.editor, isMobile);
+      const stage = document.getElementById('editor-preview-stage');
+
+      if (isMobile) {
+        stage.innerHTML = `
+          <div class="p-3 bg-navydeep rounded-[38px] shadow-float border-4 border-navy">
+            <div class="w-20 h-1.5 bg-white/20 rounded-full mx-auto mb-3"></div>
+            <div class="bg-cream rounded-[28px] p-3">${cardHtml}</div>
+          </div>`;
+      } else {
+        stage.innerHTML = cardHtml;
+      }
+    }
+
+    function saveCardToProfile(status = 'Draft') {
+      if (!state.isLoggedIn) {
+        state.isLoggedIn = true;
+        updateHeaderAndAuthUI();
+      }
+      if (state.editingCardId) {
+        const idx = state.myCards.findIndex(c => c.id === state.editingCardId);
+        if (idx !== -1) {
+          state.myCards[idx] = {
+            ...state.myCards[idx],
+            ...state.editor,
+            status: status === 'Published' ? 'Published' : state.myCards[idx].status,
+            updatedAt: 'Edited just now'
+          };
+        }
+      } else {
+        const newId = 'card-' + Date.now();
+        state.editingCardId = newId;
+        state.myCards.unshift({ id: newId, ...state.editor, status, updatedAt: 'Saved just now' });
+      }
+      updateHeaderAndAuthUI();
+      showToast(status === 'Draft' ? 'Draft saved to My Cards!' : 'Card published & ready to share!');
+    }
+
+    function saveAndOpenShare() {
+      saveCardToProfile('Published');
+      openShareModal();
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. MY PROFILE HUB
+    // -----------------------------------------------------------------------
+    function openProfileTab(tab) {
+      state.profileTab = tab;
+      if (state.currentScreen !== 'profile') {
+        navigateTo('profile');
+      } else {
+        renderProfileHub();
+      }
+    }
+
+    function setMyCardsFilter(filter) {
+      state.myCardsFilter = filter;
+      renderMyCards();
+    }
+
+    function renderProfileHub() {
+      document.querySelectorAll('.profile-nav-btn').forEach(btn => {
+        btn.className = btn.dataset.ptab === state.profileTab
+          ? 'profile-nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-bold bg-coralsoft text-coral flex items-center justify-between transition-colors'
+          : 'profile-nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold text-navy hover:bg-cream flex items-center justify-between transition-colors';
+      });
+
+      document.querySelectorAll('.profile-panel').forEach(p => p.classList.add('hidden'));
+      const activePanel = document.getElementById(`profile-tab-${state.profileTab}`);
+      if (activePanel) activePanel.classList.remove('hidden');
+
+      document.getElementById('prof-name').value = state.user.name;
+      document.getElementById('prof-email').value = state.user.email;
+      document.getElementById('prof-headline').value = state.user.headline;
+      document.getElementById('prof-bio').value = state.user.bio;
+      document.getElementById('settings-handle').value = state.user.handle;
+      document.getElementById('settings-directory-toggle').checked = state.user.publicDirectory;
+
+      renderMyCards();
+      renderSavedConnections();
+    }
+
+    function editSavedCard(cardId) {
+      const card = state.myCards.find(c => c.id === cardId);
+      if (!card) return;
+      state.editingCardId = card.id;
+      state.editor = { ...card };
+      navigateTo('editor');
+    }
+
+    function deleteSavedCard(cardId) {
+      state.myCards = state.myCards.filter(c => c.id !== cardId);
+      updateHeaderAndAuthUI();
+      renderMyCards();
+      showToast('Card deleted from My Cards.');
+    }
+
+    function renderMyCards() {
+      document.querySelectorAll('.mc-filter-btn').forEach(btn => {
+        btn.className = btn.dataset.mcFilter === state.myCardsFilter
+          ? 'mc-filter-btn px-4 py-1.5 rounded-lg text-xs font-bold bg-navy text-white transition-all'
+          : 'mc-filter-btn px-4 py-1.5 rounded-lg text-xs font-semibold text-muted hover:text-navy hover:bg-sand transition-all';
+      });
+
+      const list = state.myCards.filter(c => state.myCardsFilter === 'All' || c.status === state.myCardsFilter);
+      const grid = document.getElementById('my-cards-grid');
+
+      if (!list.length) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-[20px] border border-warmborder p-10 text-center">
+            <p class="text-sm font-bold text-navy">No cards in this filter</p>
+            <p class="text-xs text-muted mt-1 mb-4">Pick a template to create a new digital business card.</p>
+            <button onclick="navigateTo('templates')" class="px-4 py-2 rounded-xl bg-coral text-white text-xs font-semibold">+ Create New Card</button>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(c => {
+        const isDark = c.bg === '#132635';
+        const badgeClass = c.status === 'Published' ? 'bg-sage text-sagetext' : 'bg-sand text-muted';
+        return `
+          <div class="bg-white rounded-[20px] border border-warmborder p-5 shadow-sm hover:shadow-card transition-all flex flex-col justify-between">
+            <div>
+              <div class="h-32 rounded-xl border border-warmborder/80 p-4 flex flex-col justify-between" style="background:${c.bg}">
+                <div class="flex items-center justify-between">
+                  <div class="w-8 h-8 rounded-full text-white text-xs font-bold flex items-center justify-center" style="background:${c.accent}">
+                    ${getInitials(c.name)}
+                  </div>
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${badgeClass}">${c.status}</span>
+                </div>
+                <div>
+                  <p class="text-sm font-bold ${isDark ? 'text-white' : 'text-navy'} truncate">${c.name}</p>
+                  <p class="text-[11px] ${isDark ? 'text-white/70' : 'text-muted'} truncate">${c.role} · ${c.company}</p>
+                </div>
+              </div>
+              <div class="mt-4">
+                <h3 class="text-base font-bold text-navy">${c.title}</h3>
+                <p class="text-[11px] text-muted mt-0.5">${c.updatedAt}</p>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3.5 border-t border-warmborder/70 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <button onclick="editSavedCard('${c.id}')" class="px-3 py-1.5 rounded-lg bg-navy hover:bg-navydeep text-white text-xs font-semibold transition-colors">Edit</button>
+                <button onclick="openShareModal()" class="px-3 py-1.5 rounded-lg bg-cream hover:bg-sand text-navy border border-warmborder text-xs font-semibold transition-colors">Share</button>
+              </div>
+              <button onclick="deleteSavedCard('${c.id}')" class="text-xs font-semibold text-muted hover:text-coral px-2 py-1 transition-colors">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function saveProfileForm(e) {
+      e.preventDefault();
+      state.user.name = document.getElementById('prof-name').value.trim() || state.user.name;
+      state.user.email = document.getElementById('prof-email').value.trim();
+      state.user.headline = document.getElementById('prof-headline').value.trim();
+      state.user.bio = document.getElementById('prof-bio').value.trim();
+      updateHeaderAndAuthUI();
+      showToast('Profile updated!');
+    }
+
+    function renderSavedConnections() {
+      const container = document.getElementById('saved-connections-list');
+      const connectedPeople = state.directory.filter(p => state.connections.includes(p.id));
+
+      if (!connectedPeople.length) {
+        container.innerHTML = `
+          <div class="col-span-full bg-white rounded-[20px] border border-warmborder p-10 text-center">
+            <p class="text-sm font-bold text-navy">No saved connections yet</p>
+            <p class="text-xs text-muted mt-1">Explore the Directory on the homepage to connect with people.</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = connectedPeople.map(p => `
+        <div class="bg-white rounded-[16px] border border-warmborder p-4 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-11 h-11 rounded-xl text-white font-bold text-xs flex items-center justify-center shrink-0" style="background:${p.color}">${p.initials}</div>
+            <div class="min-w-0">
+              <h4 class="text-sm font-bold text-navy truncate">${p.name}</h4>
+              <p class="text-xs text-muted truncate">${p.role}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="viewConnectionCard('${p.id}')" class="text-xs font-semibold text-navy bg-cream hover:bg-sand border border-warmborder px-2.5 py-1.5 rounded-lg transition-colors">
+              View Card
+            </button>
+            <button onclick="connectDirectoryPerson('${p.id}')" class="text-xs font-semibold text-muted hover:text-coral px-2 py-1.5 rounded-lg hover:bg-coralsoft/50 transition-colors">
+              Remove
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function viewConnectionCard(personId) {
+      const p = state.directory.find(d => d.id === personId);
+      if (!p) return;
+      const roleParts = p.role.split('·');
+      const cardData = {
+        layout: 'studio',
+        name: p.name,
+        role: roleParts[0]?.trim() || p.role,
+        company: roleParts[1]?.trim() || '',
+        bio: p.bio,
+        location: p.location,
+        avatarColor: p.color,
+        photoUrl: '',
+        email: p.email,
+        phone: '',
+        website: p.website,
+        linkedin: '',
+        portfolio: '',
+        ctaText: `Message ${p.name.split(' ')[0]}`,
+        accent: p.color,
+        bg: '#FFFFFF',
+        radius: 20
+      };
+      document.getElementById('view-connection-stage').innerHTML = buildCardMarkup(cardData, false);
+      openModal('view-connection-modal');
+    }
+
+    function toggleSetting(key, value) {
+      state.user[key] = value;
+      showToast(value ? 'Your primary card is now visible in the Directory.' : 'Your card is hidden from the public Directory.');
+    }
+
+    function submitPasswordChange(e) {
+      e.preventDefault();
+      closeModal('password-modal');
+      showToast('Password updated successfully!');
+    }
+
+    function confirmDeleteAccount() {
+      closeModal('delete-account-modal');
+      logoutUser();
+      showToast('Account deleted (wireframe simulation).');
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. MODALS & TOASTS
+    // -----------------------------------------------------------------------
+    function openModal(id) {
+      document.getElementById(id)?.classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id)?.classList.add('hidden');
+    }
+
+    function openDownloadModal() {
+      openModal('download-modal');
+    }
+
+    function openShareModal() {
+      document.getElementById('share-url-input').value = `https://ecard.co/${state.user.handle}`;
+      openModal('share-modal');
+    }
+
+    function triggerSimulatedDownload(format) {
+      closeModal('download-modal');
+      showToast(`Exporting ${format} for "${state.editor.title}"...`);
+    }
+
+    function copyShareLink() {
+      const input = document.getElementById('share-url-input');
+      input.select();
+      input.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('Card link copied to clipboard!');
+      } catch (err) {
+        showToast('Link ready: ' + input.value);
+      }
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto bg-navy text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-float border border-white/10 flex items-center gap-2.5 screen-fade';
+      toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-coral shrink-0"></span><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 2800);
+    }
+
+    // -----------------------------------------------------------------------
+    // 9. INITIALIZATION
+    // -----------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      updateHeaderAndAuthUI();
+      renderDirectory();
+      renderTemplates();
+      navigateTo('home');
+    });
+  </script>
+</body>
+</html>

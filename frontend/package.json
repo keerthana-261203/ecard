@@ -1,0 +1,1 @@
+{"name":"ecard-frontend","version":"1.0.0","private":true,"type":"module","scripts":{"dev":"vite --host 0.0.0.0","build":"vite build --config vite.config.js","test":"node --test"},"dependencies":{"@vitejs/plugin-react":"^4.3.4","vite":"^6.0.5","react":"^18.3.1","react-dom":"^18.3.1","react-router-dom":"^6.28.1","qrcode":"^1.5.4"}}
