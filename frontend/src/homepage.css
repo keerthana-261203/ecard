@@ -55,8 +55,11 @@ html{scroll-behavior:smooth}.site-shell #directory{scroll-margin-top:96px}.site-
 
 @media(max-width:760px) and (min-width:681px){.site-header-inner{grid-template-columns:auto 1fr auto}.site-nav{display:none}.mobile-menu-link{display:block;grid-column:3;grid-row:1;justify-self:end;margin-left:10px;border:0;background:transparent;padding:8px 2px;color:#68757a;font-size:10px;font-weight:700}.header-actions{grid-column:2;grid-row:1;gap:8px}.site-nav.site-nav-open{position:absolute;top:100%;right:15px;z-index:46;display:flex;min-width:190px;flex-direction:column;align-items:stretch;padding:8px 12px;border:1px solid #13263512;border-radius:0 0 12px 12px;background:#faf6f1f7;box-shadow:0 14px 25px #13263512}.site-nav.site-nav-open a{padding:12px 4px;font-size:12px}}
 
-/* Keep the Monogram showcase preview content inside its fixed card canvas. */
-.site-shell .showcase-card-link .card-monogram { position:relative; width:100%; min-width:0; aspect-ratio:1.78; overflow:hidden; border-radius:10px; background:var(--card-paper); }
+/* Keep the Monogram showcase preview content inside its fixed card canvas.
+   The Monogram showcase card root uses the `card-monogram` class, which also styles the
+   inner decorative monogram circle in the global card-face CSS; reset those properties here
+   so the preview card matches the other showcase cards' box. */
+.site-shell .showcase-card-link .card-monogram { position:relative; width:100%; min-width:0; aspect-ratio:1.78; overflow:hidden; border-radius:10px; height:auto; border:0; background:var(--card-paper); display:block; place-items:normal; font:inherit; color:inherit; margin:0; box-sizing:border-box; }
 .site-shell .showcase-card-link .card-monogram .business-card-main { position:relative; width:100%; height:100%; padding:0; }
 .site-shell .showcase-card-link .card-monogram .bc-copy { box-sizing:border-box; width:69%; height:100%; padding:11px 12px 24px; gap:4px; align-content:center; }
 .site-shell .showcase-card-link .card-monogram .bc-brand { display:grid; width:22px; height:20px; place-items:center; border:1px solid color-mix(in srgb,var(--card-accent) 48%,transparent); border-radius:6px; color:var(--card-accent); font-size:7px; line-height:1; }
